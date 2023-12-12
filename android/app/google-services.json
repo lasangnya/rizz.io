@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "587055811092",
+    "firebase_url": "https://rizz-io-9628c-default-rtdb.firebaseio.com",
+    "project_id": "rizz-io-9628c",
+    "storage_bucket": "rizz-io-9628c.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:587055811092:android:f8f941de1bf6e66a7bb501",
+        "android_client_info": {
+          "package_name": "com.example.rizz"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDVClGTgp28GqhSaT05-6PHSZ5mxKTCqww"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
