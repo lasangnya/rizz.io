@@ -6,7 +6,7 @@ class room {
 
   room({
     required this.id,
-    this.players = 3,
+    this.players = 6,
     this.countdown = 60,
     this.rounds = 3,
   });

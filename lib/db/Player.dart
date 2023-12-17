@@ -1,12 +1,14 @@
 import 'dart:math';
 
 class Player {
+  String id;
   String name;
   int faceEmoji;
   int shadeColor;
   int accessory;
 
   Player({
+    required this.id,
     String? name,
     this.faceEmoji = 0,
     this.shadeColor = 0,

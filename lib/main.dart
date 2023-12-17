@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/db/firebase_options.dart';
+import 'screens/DbTest.dart';
 import 'screens/playerCreate.dart';
+import 'screens/Room_screen.dart';
+
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,13 +22,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Your App Title',
+      title: 'Rizz.io',
       home: Scaffold(
         appBar: AppBar(
-          title: const Text('Your App Bar Title'),
+          title: const Text('Rizz.io app bar Title'),
         ),
         body: const Center(
-          child: NameInputWidget(), // Using the NameInputWidget here
+          child:
+          //PlayerInputWidget(),
+          RoomInputWidget(),
+          //RoomScreen(ID: 'All rooms info',),
         ),
       ),
     );
