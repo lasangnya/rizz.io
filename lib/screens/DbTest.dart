@@ -42,23 +42,17 @@ class _RoomInputWidgetState extends State<RoomInputWidget> {
   }
 
 
-  final TextEditingController _nameController = TextEditingController();
-  // A TextEditingController to keep track of the text in the text field.
-  // Overriding the dispose method to clean up the controller when the widget is removed
+
   // from the widget tree to prevent memory leak.
   @override
   void refresh() {
     //doesnt work correctly
-    _nameController.dispose();
     super.dispose();
     roomID = _passwordGenerator.generatePassword();
   }
 
   // Function that will be called when the 'Confirm' button is pressed.
   void _onConfirm() async {
-    final enteredName =
-    _nameController.text.trim(); // Retrieving and trimming the text
-
       // Reference to Firestore
       final firestore = FirebaseFirestore.instance;
       try {
