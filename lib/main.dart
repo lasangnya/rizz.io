@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rizz/UI/screens/nameConfirmScreen.dart';
+import 'package:rizz/UI/screens/startScreen.dart';
 import 'package:rizz/db/firebase_options.dart';
-import 'package:rizz/screens/FileSharing.dart';
-import 'screens/DbTest.dart';
-import 'screens/playerCreate.dart';
-import 'screens/Room_screen.dart';
-
-
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,21 +17,9 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       title: 'Rizz.io',
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Rizz.io app bar Title'),
-        ),
-        body: const Center(
-          child:
-          //PlayerInputWidget(),
-          //RoomInputWidget(),
-          //RoomScreen(ID: 'All rooms info',),
-          FileSharing(ID: 'VT29'),
-        ),
-      ),
+      home: startScreen(), // Set StartScreen as the initial screen
     );
   }
 }
-
