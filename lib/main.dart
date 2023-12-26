@@ -3,9 +3,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/db/firebase_options.dart';
 import 'package:rizz/screens/FileSharing.dart';
+import 'db/chatbox.dart';
 import 'screens/DbTest.dart';
 import 'screens/playerCreate.dart';
 import 'screens/Room_screen.dart';
+import 'screens/timer.dart';
 
 
 
@@ -33,7 +35,9 @@ class MyApp extends StatelessWidget {
           //PlayerInputWidget(),
           //RoomInputWidget(),
           //RoomScreen(ID: 'All rooms info',),
-          FileSharing(ID: 'VT29'),
+          //ChatBox(roomId: 'VT29',senderId: '7234',receiverId: '1064'),
+          //FileSharing(ID: 'VT29'),
+          timer(duration: 30),
         ),
       ),
     );

@@ -18,8 +18,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 // ChatBox widget: Manages the chat interface for a specific room.
 class ChatBox extends StatefulWidget {
   final String roomId; // Identifier for the chat room
+  final String senderId; // Identifier for the chat room
+  final String receiverId; // Identifier for the chat room
 
-  const ChatBox({Key? key, required this.roomId}) : super(key: key);
+
+  const ChatBox({
+    Key? key,
+    required this.roomId,
+    required this.senderId,
+    required this.receiverId
+  }) : super(key: key);
 
   @override
   _ChatBoxState createState() => _ChatBoxState();
@@ -39,31 +47,63 @@ class _ChatBoxState extends State<ChatBox> {
     );
   }
 
-  // Widget to build the message list.
   Widget _buildMessageList() {
     return Expanded(
-      child: StreamBuilder<QuerySnapshot>(
-        stream: getMessages(widget.roomId), // Listening to the stream of messages from Firestore.
+      child: FutureBuilder<Widget>(
+        future: _buildMessageListContent(),
         builder: (context, snapshot) {
-          if (snapshot.hasError) return Text('Error: ${snapshot.error}');
-          switch (snapshot.connectionState) {
-            case ConnectionState.waiting:
-              return Center(child: CircularProgressIndicator()); // Show loading indicator while waiting for data.
-            default:
-              return ListView(
-                children: snapshot.data!.docs.map((DocumentSnapshot document) {
-                  Map<String, dynamic> data = document.data() as Map<String, dynamic>;
-                  return ListTile(
-                    title: Text(data['message']), // Displaying the message text.
-                    subtitle: Text('From: ${data['sender']} - To: ${data['receiver']}'), // Displaying sender and receiver.
-                  );
-                }).toList(),
-              );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Text('Error: ${snapshot.error}');
+          } else {
+            return snapshot.data ?? Container(); // Return the content or an empty container in case of null.
           }
         },
       ),
     );
   }
+
+  // Asynchronous method to build the content of the message list.
+  Future<Widget> _buildMessageListContent() async {
+    Future<String> futureSender =
+    getPlayerNameFromRef('players', 'id', widget.senderId);
+    String sender = await futureSender;
+
+    Future<String> futureReceiver =
+    getPlayerNameFromRef('players', 'id', widget.receiverId);
+    String receiver = await futureReceiver;
+
+    Future<DocumentSnapshot<Map<String, dynamic>>> FutureDocumentSnapshot =
+    getFutureDocumentSnapshotFromRef('rooms', 'id', widget.roomId);
+
+    DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+    await FutureDocumentSnapshot;
+
+    String documentID = documentSnapshot.id;
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: getMessages(documentID),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return Text('Error: ${snapshot.error}');
+        switch (snapshot.connectionState) {
+          case ConnectionState.waiting:
+            return Center(child: CircularProgressIndicator());
+          default:
+            return ListView(
+              children: snapshot.data!.docs.map((DocumentSnapshot document) {
+                Map<String, dynamic> data = document.data() as Map<String, dynamic>;
+                return ListTile(
+                  title: Text(data['message']),
+                  subtitle: Text('From: $sender - To: $receiver'),
+                );
+              }).toList(),
+            );
+        }
+      },
+    );
+  }
+
 
   // Widget to build the message input area.
   Widget _buildMessageInput() {
@@ -93,30 +133,72 @@ class _ChatBoxState extends State<ChatBox> {
     final messageText = _messageController.text; // Getting text from the input field.
     if (messageText.isNotEmpty) {
       // Replace 'sender' and 'receiver' with actual user data.
-      sendMessage(widget.roomId, 'senderId', 'receiverId', messageText, 1); // Sending the message to Firestore.
+      sendMessage(widget.roomId, widget.senderId, widget.receiverId, messageText, 1); // Sending the message to Firestore.
       _messageController.clear(); // Clearing the input field after sending.
     }
   }
 }
 
 // Function to send a message to Firestore.
-Future<void> sendMessage(String roomId, String sender, String receiver, String message, int roundNumber) async {
-  await FirebaseFirestore.instance.collection('rooms').doc(roomId).collection('messages').add({
+Future<void> sendMessage(String roomId, String senderId, String receiverId, String message, int roundNumber) async {
+
+  Future<DocumentSnapshot<Map<String, dynamic>>> FutureDocumentSnapshot =
+  getFutureDocumentSnapshotFromRef('rooms', 'id', roomId);
+
+  DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+  await FutureDocumentSnapshot;
+
+  String documentID = documentSnapshot.id;
+
+  await FirebaseFirestore.instance.collection('rooms').doc(documentID).collection('messages').add({
     'roomId': roomId,       // Room ID.
-    'sender': sender,       // Sender ID or name.
-    'receiver': receiver,   // Receiver ID or name.
+    'sender': senderId,       // Sender ID or name.
+    'receiver': receiverId,   // Receiver ID or name.
     'message': message,     // Message text.
     'time': FieldValue.serverTimestamp(), // Timestamp of the message.
     'roundNumber': roundNumber, // Round number for the message.
   });
 }
 
+
+
 // Stream function to get messages from Firestore in real-time.
-Stream<QuerySnapshot> getMessages(String roomId) {
+Stream<QuerySnapshot> getMessages(String documentID) {
   return FirebaseFirestore.instance
       .collection('rooms')
-      .doc(roomId)
+      .doc(documentID)
       .collection('messages')
       .orderBy('time') // Ordering messages by timestamp.
       .snapshots(); // Real-time updates.
+}
+
+Future<DocumentSnapshot<Map<String, dynamic>>> getFutureDocumentSnapshotFromRef(String Ref, String field, String value) async {
+  CollectionReference<Map<String, dynamic>> collectionRef =
+  FirebaseFirestore.instance.collection(Ref);
+
+  // Create a query to retrieve documents where the specified field matches the value
+  QuerySnapshot<Map<String, dynamic>> querySnapshot =
+      await collectionRef.where(field, isEqualTo: value).get();
+
+  return querySnapshot.docs.first;
+}
+
+
+Future<String> getPlayerNameFromRef(String Ref, String field, String value) async {
+  CollectionReference<Map<String, dynamic>> collectionRef =
+  FirebaseFirestore.instance.collection(Ref);
+
+  // Create a query to retrieve documents where the specified field matches the value
+  QuerySnapshot<Map<String, dynamic>> querySnapshot =
+  await collectionRef.where(field, isEqualTo: value).get();
+
+  // Retrieve the first document from the result
+  DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+      querySnapshot.docs.first;
+
+  // Access the "name" field from the document
+  String playerName = documentSnapshot.data()?['name'] ?? '';
+
+  return playerName;
+
 }
