@@ -27,9 +27,9 @@ class ActionButton extends StatelessWidget {
         ),
         fixedSize: Size(width, height), // Fixed width and height
       ),
-      child: Text(
-        heart ? 'Heart' : 'Heart Break', // Use your asset image paths
-        style: const TextStyle(color: Color(0xFFAC87C5)),
+      child: Image.asset(
+        heart ? 'lib/assets/images/heart.png' : 'lib/assets/images/bheart.png',
+        fit: BoxFit.contain,
       ),
     );
   }

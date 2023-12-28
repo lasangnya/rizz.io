@@ -9,17 +9,7 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="9786a61d-408d-40e6-9c54-1cf55b503b58" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/lib/UI/themeData.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screens/FileSharing.dart" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/rizz.iml" beforeDir="false" afterPath="$PROJECT_DIR$/rizz.iml" afterDir="false" />
-    </list>
+    <list default="true" id="9786a61d-408d-40e6-9c54-1cf55b503b58" name="Changes" comment="UI Designing, such as&#10;*Start Screen&#10;*Room Configuration screen&#10;*Chat Room Lobby&#10;*Chat screen&#10;&#10;Separate classes created for each reusable elements.&#10;&#10;Note : Screens are hard coded atm. Also 3 more screens remaining to complete basic UI." />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -90,6 +80,21 @@
       <option name="presentableId" value="Default" />
       <updated>1702406145550</updated>
     </task>
+    <task id="LOCAL-00001" summary="UI Designing, such as&#10;*Start Screen&#10;*Room Configuration screen&#10;*Chat Room Lobby&#10;*Chat screen&#10;&#10;Separate classes created for each reusable elements.&#10;&#10;Note : Screens are hard coded atm. Also 3 more screens remaining to complete basic UI.">
+      <created>1703633272456</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1703633272456</updated>
+    </task>
+    <task id="LOCAL-00002" summary="UI Designing, such as&#10;*Start Screen&#10;*Room Configuration screen&#10;*Chat Room Lobby&#10;*Chat screen&#10;&#10;Separate classes created for each reusable elements.&#10;&#10;Note : Screens are hard coded atm. Also 3 more screens remaining to complete basic UI.">
+      <created>1703633314208</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1703633314208</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -108,5 +113,9 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="UI Designing, such as&#10;*Start Screen&#10;*Room Configuration screen&#10;*Chat Room Lobby&#10;*Chat screen&#10;&#10;Separate classes created for each reusable elements.&#10;&#10;Note : Screens are hard coded atm. Also 3 more screens remaining to complete basic UI." />
+    <option name="LAST_COMMIT_MESSAGE" value="UI Designing, such as&#10;*Start Screen&#10;*Room Configuration screen&#10;*Chat Room Lobby&#10;*Chat screen&#10;&#10;Separate classes created for each reusable elements.&#10;&#10;Note : Screens are hard coded atm. Also 3 more screens remaining to complete basic UI." />
   </component>
 </project>

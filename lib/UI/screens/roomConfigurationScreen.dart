@@ -5,7 +5,12 @@ import 'package:rizz/UI/screens/chatRoomScreen.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 
 class RoomConfigurationScreen extends StatefulWidget {
-  const RoomConfigurationScreen({super.key});
+  final String playerName;
+
+  const RoomConfigurationScreen({
+    Key? key,
+    required this.playerName,
+  }) : super(key: key);
 
   @override
   _RoomConfigurationScreenState createState() =>
@@ -60,6 +65,7 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
                 fillColor: const Color(0xFFFFFFFF),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide.none,
                 ),
               ),
               items: _numberOfPlayers.map((String value) {
@@ -95,6 +101,7 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
                 fillColor: const Color(0xFFFFFFFF),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide.none,
                 ),
               ),
               items: _timeLimits.map((String value) {
@@ -130,6 +137,7 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
                 fillColor: const Color(0xFFFFFFFF),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide.none,
                 ),
               ),
               items: _numberOfRounds.map((String value) {
@@ -153,7 +161,8 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => const ChatRoomScreen()),
+                      builder: (context) =>
+                          ChatRoomScreen(playerName: widget.playerName)),
                 );
               },
             ),

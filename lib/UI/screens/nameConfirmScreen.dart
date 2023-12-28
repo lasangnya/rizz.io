@@ -1,12 +1,53 @@
-// ignore_for_file: camel_case_types
-
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
-import 'package:rizz/UI/widgets/profilePictureName.dart';
+import 'package:rizz/UI/widgets/profilePictureWidget.dart';
 import 'package:rizz/UI/screens/roomConfigurationScreen.dart';
+import 'package:rizz/UI/screens/chatRoomScreen.dart'; // Import the chatRoomScreen
 
-class nameConfirmScreen extends StatelessWidget {
-  const nameConfirmScreen({super.key});
+class NameConfirmScreen extends StatefulWidget {
+  final bool hasRoomCode;
+
+  const NameConfirmScreen({Key? key, required this.hasRoomCode})
+      : super(key: key);
+
+  @override
+  _NameConfirmScreenState createState() => _NameConfirmScreenState();
+}
+
+class _NameConfirmScreenState extends State<NameConfirmScreen> {
+  final TextEditingController _nameController = TextEditingController();
+
+  void _confirmAndNavigate() {
+    final String enteredName = _nameController.text.trim();
+    if (enteredName.isNotEmpty) {
+      if (widget.hasRoomCode) {
+        // If hasRoomCode is true, go to ChatRoomScreen
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ChatRoomScreen(playerName: enteredName),
+          ),
+        );
+      } else {
+        // If hasRoomCode is false, go to RoomConfigurationScreen
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                RoomConfigurationScreen(playerName: enteredName),
+          ),
+        );
+      }
+    } else {
+      // Prompt the user to enter a name if the field is empty
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter your name.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,8 +58,8 @@ class nameConfirmScreen extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFFFE5E5), // Start color of the gradient
-              Color(0xFFFFFFFF), // End color of the gradient
+              Color(0xFFFFE5E5),
+              Color(0xFFFFFFFF),
             ],
           ),
         ),
@@ -27,30 +68,27 @@ class nameConfirmScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            const profilePictureName(name: "Player"),
+            const profilePicture(),
             const SizedBox(height: 20),
-            const TextField(
+            TextField(
+              controller: _nameController,
               maxLength: 10,
-              decoration: InputDecoration(
-                labelText: 'Enter Your Name',
+              decoration: const InputDecoration(
+                labelText: 'Enter your name',
                 filled: true,
                 fillColor: Color(0xFFFFFFFF),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(15))),
+                  borderRadius: BorderRadius.all(Radius.circular(15)),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
-            const SizedBox(height: 20), // Spacing between textbox and button
+            const SizedBox(height: 20),
             buttonTemplate(
               text: 'Confirm',
               color: const Color(0xFFFFFFFF),
               textColor: const Color(0xFF445069),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const RoomConfigurationScreen()),
-                );
-              },
+              onPressed: _confirmAndNavigate, // Call the navigation function
             ),
           ],
         ),

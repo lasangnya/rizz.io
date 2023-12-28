@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/nameConfirmScreen.dart';
+import 'package:rizz/UI/screens/roomCodeScreen.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 
 class startScreen extends StatelessWidget {
@@ -26,12 +27,16 @@ class startScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             // Your other widgets go here
-            const Center(
+            Center(
               child: SizedBox(
-                width: 200,
-                height: 100,
-                child: Text('Image Placeholder'),
+                width: 200, // Set the width as needed
+                height: 100, // Set the height as needed
+                child: Image.asset('lib/assets/images/logogray.png',
+                    fit: BoxFit.contain), // Use BoxFit as needed
               ),
+            ),
+            const SizedBox(
+              height: 100.0,
             ),
             Padding(
               padding: const EdgeInsets.all(20.0),
@@ -44,7 +49,11 @@ class startScreen extends StatelessWidget {
                     color: const Color(0xFFFFFFFF),
                     textColor: const Color(0xFF445069),
                     onPressed: () {
-                      // Action when 'Join' button is pressed
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const RoomCodeScreen()),
+                      );
                     },
                   ),
                   const SizedBox(width: 30),
@@ -56,7 +65,8 @@ class startScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (context) => const nameConfirmScreen()),
+                            builder: (context) =>
+                                const NameConfirmScreen(hasRoomCode: false)),
                       );
                     },
                   ),
