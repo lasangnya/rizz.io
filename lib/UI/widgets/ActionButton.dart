@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 
+/// ActionButton is a custom button widget used in the application.
+/// It displays either a heart or broken heart image based on the [heart] flag.
 class ActionButton extends StatelessWidget {
+  // Determines which icon to display (true for heart, false for broken heart).
   final bool heart;
+  // Width of the button, defaults to 200 if not provided.
   final double width;
+  // Height of the button, defaults to 100 if not provided.
   final double height;
+  // Border radius of the button, defaults to 10.0 if not provided.
   final double borderRadius;
+  // Callback function to be executed when the button is pressed.
   final VoidCallback onPressed;
 
   const ActionButton({
@@ -18,18 +25,22 @@ class ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The ElevatedButton widget is used to create a custom styled button.
     return ElevatedButton(
-      onPressed: onPressed,
+      onPressed: onPressed, // Executes the provided onPressed function.
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFFFFE5E5), // Button color
+        backgroundColor: const Color(0xFFFFE5E5), // Sets the button color.
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
+          borderRadius: BorderRadius.circular(
+              borderRadius), // Sets the button shape and border radius.
         ),
-        fixedSize: Size(width, height), // Fixed width and height
+        fixedSize: Size(width, height), // Sets a fixed size for the button.
       ),
       child: Image.asset(
-        heart ? 'lib/assets/images/heart.png' : 'lib/assets/images/bheart.png',
-        fit: BoxFit.contain,
+        heart
+            ? 'lib/assets/images/heart.png'
+            : 'lib/assets/images/bheart.png', // Chooses the image based on the heart flag.
+        fit: BoxFit.contain, // Ensures the image fits well within the button.
       ),
     );
   }

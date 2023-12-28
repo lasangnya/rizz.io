@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:rizz/UI/screens/powerupScreen.dart';
-import 'package:rizz/UI/screens/startScreen.dart';
+import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/db/firebase_options.dart';
 
 void main() async {

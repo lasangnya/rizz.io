@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
+import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
+import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
+
+/// WaitingRoomScreen displays a waiting room for players between rounds.
+class WaitingRoomScreen extends StatefulWidget {
+  final int roundNumber; // Current round number
+  final List<Map<String, String>> players; // List of players in the room
+  final String roomNumber; // Room number identifier
+
+  const WaitingRoomScreen({
+    Key? key,
+    required this.roundNumber,
+    required this.players,
+    required this.roomNumber,
+  }) : super(key: key);
+
+  @override
+  _WaitingRoomScreenState createState() => _WaitingRoomScreenState();
+}
+
+class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
+  bool allPlayersDone =
+      false; // Flag to check if all players have completed the round
+
+  @override
+  void initState() {
+    super.initState();
+    checkIfAllPlayersDone(); // Check if all players are done with the round
+  }
+
+  void checkIfAllPlayersDone() {
+    // Simulate the process of checking if all players are done
+    Future.delayed(Duration(seconds: 5), () {
+      setState(() {
+        allPlayersDone = true;
+      });
+      // Navigate to the leaderboard screen if all players are done
+      if (allPlayersDone) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => LeaderboardScreen(),
+          ),
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 60),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFE5E5), Color(0xFFFFFFFF)],
+              ),
+            ),
+            child: Column(
+              children: [
+                // Display the current round number
+                Text(
+                  'ROUND ${widget.roundNumber}',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF445069),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                // Show a list of players in the waiting room
+                Expanded(
+                  child: ListView(
+                    children: widget.players.map((player) {
+                      return profilePictureName(
+                          name: player[
+                              'name']!); // Replace with actual player data
+                    }).toList(),
+                  ),
+                ),
+                // Display a message while waiting for other players
+                const Text(
+                  'Hang on while the others finish',
+                  style: TextStyle(
+                    color: Color(0xFF445069),
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                // Room code widget to display the room number
+                RoomCodeWidget(
+                  roomCode: widget.roomNumber,
+                ),
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

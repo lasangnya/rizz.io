@@ -66,10 +66,16 @@ flutter:
     - lib/assets/images/logogray.png
     - lib/assets/images/bheart.png
     - lib/assets/images/heart.png
-    - lib/assets/images/dp1.png
     - lib/assets/images/arrownextgray.png
     - lib/assets/images/copy.png
     - lib/assets/images/share.png
+    - lib/assets/profilepictures/dp1.png
+    - lib/assets/profilepictures/dp2.png
+    - lib/assets/profilepictures/dp3.png
+    - lib/assets/profilepictures/dp4.png
+    - lib/assets/profilepictures/dp5.png
+    - lib/assets/profilepictures/dp6.png
+    - lib/assets/profilepictures/dp7.png
 
 
   # To add assets to your application, add an assets section, like this:
