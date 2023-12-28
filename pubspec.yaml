@@ -41,6 +41,7 @@ dependencies:
   password_generator: ^1.0.0
   share_plus: ^7.2.1
   circular_countdown_timer: ^0.2.3
+  rxdart: ^0.27.7
 
 dev_dependencies:
   flutter_test:
