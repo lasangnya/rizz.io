@@ -10,6 +10,8 @@ import 'screens/playerCreate.dart';
 import 'screens/Room_screen.dart';
 import 'screens/timer.dart';
 
+
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
@@ -31,10 +33,10 @@ class MyApp extends StatelessWidget {
         ),
         body: const Center(
           child:
-              //PlayerInputWidget(),
-              //RoomInputWidget(),
-              //RoomScreen(ID: 'All rooms info',),
-              ChatBox(roomId: 'VT29', senderId: '1064', receiverId: '7234'),
+          //PlayerInputWidget(),
+          //RoomInputWidget(),
+          //RoomScreen(ID: 'All rooms info',),
+          ChatBox(roomId: 'VT29',senderId: '1064',receiverId: '7234'),
           //FileSharing(ID: 'VT29'),
           //timer(duration: 30),
           //chatSelection(roomId: 'VT29', mainId: '7234', playersIds: ['1064', '2488', '7475', '7234', '4834']),
@@ -43,3 +45,4 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
