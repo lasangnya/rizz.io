@@ -2,6 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/db/firebase_options.dart';
+import 'package:rizz/screens/FileSharing.dart';
+import 'package:rizz/screens/chatSelection.dart';
+import 'db/chatbox.dart';
+import 'screens/DbTest.dart';
+import 'screens/playerCreate.dart';
+import 'screens/Room_screen.dart';
+import 'screens/timer.dart';
+
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +27,21 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       title: 'Rizz.io',
-      home: startScreen(), // Set StartScreen as the initial screen
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Rizz.io app bar Title'),
+        ),
+        body: const Center(
+          child:
+          //PlayerInputWidget(),
+          //RoomInputWidget(),
+          //RoomScreen(ID: 'All rooms info',),
+          ChatBox(roomId: 'VT29',senderId: '1064',receiverId: '7234'),
+          //FileSharing(ID: 'VT29'),
+          //timer(duration: 30),
+          //chatSelection(roomId: 'VT29', mainId: '7234', playersIds: ['1064', '2488', '7475', '7234', '4834']),
+        ),
+      ),
     );
   }
 }
