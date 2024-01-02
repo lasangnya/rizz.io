@@ -72,8 +72,10 @@ class startScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (context) =>
-                                const NameConfirmScreen(hasRoomCode: false)),
+                            builder: (context) => const NameConfirmScreen(
+                                  hasRoomCode: false,
+                                  roomCode: "",
+                                )),
                       );
                     },
                   ),

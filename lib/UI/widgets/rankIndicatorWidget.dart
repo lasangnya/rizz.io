@@ -6,7 +6,7 @@ import 'package:rizz/UI/widgets/scoreIndicatorWidget.dart';
 /// It is a combination of profile picture and score indicators for hearts and heartBreaks.
 class RankIndicatorWidget extends StatelessWidget {
   // name is the player's name to be displayed.
-  final String name;
+  final String playerID;
   // hearts is the count of hearts (positive score) a player has earned.
   final int hearts;
   // heartBreaks is the count of heartbreaks (negative score) a player has received.
@@ -14,7 +14,7 @@ class RankIndicatorWidget extends StatelessWidget {
 
   const RankIndicatorWidget({
     Key? key,
-    required this.name,
+    required this.playerID,
     required this.hearts,
     required this.heartBreaks,
   }) : super(key: key);
@@ -27,7 +27,7 @@ class RankIndicatorWidget extends StatelessWidget {
       child: Row(
         // Using a Row widget to layout the profile picture and score side by side.
         children: [
-          profilePictureName(name: name),
+          profilePictureName(playerID: playerID),
           // profilePictureName widget displays the player's profile picture and name.
           const SizedBox(width: 16),
           // SizedBox for spacing between the profile picture and score indicators.

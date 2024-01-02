@@ -5,13 +5,13 @@ import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 
 /// PowerupScreen displays the power-up options and starts a countdown for chatting.
 class PowerupScreen extends StatefulWidget {
-  final String playerName; // Name of the player
-  final String avatarID; // Avatar ID of the player
+  final String playerID; // Name of the player
+  final String roomID;
 
   const PowerupScreen({
     Key? key,
-    required this.playerName,
-    required this.avatarID,
+    required this.playerID,
+    required this.roomID,
   }) : super(key: key);
 
   @override
@@ -48,8 +48,8 @@ class _PowerupScreenState extends State<PowerupScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => ChatRoomScreen(
-          playerName: widget.playerName,
-          avatarID: widget.avatarID,
+          playerID: widget.playerID,
+          roomID: widget.roomID,
         ),
       ),
     );
@@ -110,12 +110,12 @@ class _PowerupScreenState extends State<PowerupScreen> {
               ],
             ),
           ),
-          const Positioned(
+          Positioned(
             left: 50,
             right: 50,
             bottom: 30, // Position of RoomCodeWidget
             child: RoomCodeWidget(
-              roomCode: 'YourRoomCode', // Actual room code to be used
+              roomCode: widget.roomID, // Actual room code to be used
             ),
           ),
         ],

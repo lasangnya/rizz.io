@@ -57,7 +57,7 @@ class LeaderboardScreen extends StatelessWidget {
                             MainAxisAlignment.center, // Center horizontally
                         children: [
                           RankIndicatorWidget(
-                            name: player['name'],
+                            playerID: player['name'],
                             hearts: player['hearts'],
                             heartBreaks: player['heartBreaks'],
                           ),

@@ -95,7 +95,7 @@ class _ChatScreenState extends State<ChatScreen> {
             const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                profilePictureName(name: "Receiver"),
+                profilePictureName(playerID: "Receiver"),
                 SizedBox(
                   width: 100,
                 ),
@@ -122,7 +122,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 SizedBox(
                   width: 100,
                 ),
-                profilePictureName(name: "Sender"),
+                profilePictureName(playerID: "Sender"),
               ],
             ),
             // Chat messages displayed in a scrollable list

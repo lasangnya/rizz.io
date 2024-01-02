@@ -1,0 +1,47 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+
+class AddPlayertoRoom {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // Method to add a player to an existing room by searching the room with 'id'
+  Future<bool> addPlayerToRoom(
+      {required String roomID, required String playerID}) async {
+    try {
+      // Query to find the room document by 'id'
+      QuerySnapshot roomQuery = await _firestore
+          .collection('rooms')
+          .where('id', isEqualTo: roomID) // Search rooms by 'id'
+          .limit(1) // Assuming 'id' is unique, there should only be one match
+          .get();
+
+      // If the query is successful and we find at least one document
+      if (roomQuery.docs.isNotEmpty) {
+        // Reference to the specific room's subcollection of players
+        DocumentReference roomDocRef = roomQuery.docs.first.reference;
+        CollectionReference playersRef = roomDocRef.collection('players');
+
+        // Add the playerID to the room's players collection
+        await playersRef.doc(playerID).set({
+          'playerID': playerID,
+          // Add any additional player info here
+        });
+
+        // If the operation is successful, return true
+        return true;
+      } else {
+        // If the room with the given 'id' does not exist, log an error
+        if (kDebugMode) {
+          print('No room found with id: $roomID');
+        }
+        return false;
+      }
+    } catch (e) {
+      // If there's an error during the operation, log it and return false
+      if (kDebugMode) {
+        print('Error adding player to room: $e');
+      }
+      return false;
+    }
+  }
+}

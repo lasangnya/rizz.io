@@ -1,19 +1,18 @@
-// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: library_private_types_in_public_api, use_build_context_synchronously
 
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/chatroom/powerupScreen.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
-import 'package:rizz/UI/widgets/counterSelect.dart'; // Importing the CounterSelect widget
+import 'package:rizz/UI/widgets/counterSelect.dart';
+import 'package:rizz/db/roomCreate.dart'; // Importing the CounterSelect widget
 
 /// RoomConfigurationScreen allows the user to configure the settings of a game room.
 class RoomConfigurationScreen extends StatefulWidget {
-  final String playerName; // Name of the player configuring the room
-  final String avatarID; // Avatar ID for the player
+  final String playerID; // Name of the player configuring the room
 
   const RoomConfigurationScreen({
     Key? key,
-    required this.playerName,
-    required this.avatarID,
+    required this.playerID,
   }) : super(key: key);
 
   @override
@@ -23,16 +22,17 @@ class RoomConfigurationScreen extends StatefulWidget {
 
 class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
   // Default selected values for room configuration
-  String _selectedNumberOfPlayers = '4';
-  String _selectedTimeLimit = '30 Seconds';
-  String _selectedNumberOfRounds = '1';
+  String selectedNumberOfPlayers = '4';
+  String selectedTimeLimit = '30 Seconds';
+  String selectedNumberOfRounds = '1';
 
   // Options available for each setting
   final List<String> _numberOfPlayersOptions = ['4', '5', '6', '7', '8'];
   final List<String> _timeLimitOptions = [
     '30 Seconds',
-    '1 Minute',
-    '2 Minutes'
+    '60 Seconds',
+    '90 Seconds',
+    '120 Seconds',
   ];
   final List<String> _numberOfRoundsOptions = ['1', '2', '3', '4', '5'];
 
@@ -59,7 +59,7 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
               options: _numberOfPlayersOptions,
               onSelected: (value) {
                 setState(() {
-                  _selectedNumberOfPlayers = value;
+                  selectedNumberOfPlayers = value;
                 });
               },
             ),
@@ -70,7 +70,7 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
               options: _timeLimitOptions,
               onSelected: (value) {
                 setState(() {
-                  _selectedTimeLimit = value;
+                  selectedTimeLimit = value;
                 });
               },
             ),
@@ -81,7 +81,7 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
               options: _numberOfRoundsOptions,
               onSelected: (value) {
                 setState(() {
-                  _selectedNumberOfRounds = value;
+                  selectedNumberOfRounds = value;
                 });
               },
             ),
@@ -91,13 +91,19 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
               text: 'Confirm',
               color: const Color(0xFFFFFFFF),
               textColor: const Color(0xFF445069),
-              onPressed: () {
+              onPressed: () async {
+                int numberOfPlayers = int.parse(selectedNumberOfPlayers);
+                int numberOfRounds = int.parse(selectedNumberOfRounds);
+                String roomID = await RoomCreate.createNewRoom(
+                    selectedNumberOfPlayers: numberOfPlayers,
+                    selectedTimeLimit: selectedTimeLimit,
+                    selectedNumberOfRounds: numberOfRounds);
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => PowerupScreen(
-                      playerName: widget.playerName,
-                      avatarID: widget.avatarID,
+                      playerID: widget.playerID,
+                      roomID: roomID,
                       //forward the following to a necessary class
                       //numberOfPlayers: _selectedNumberOfPlayers,
                       //timeLimit: _selectedTimeLimit,

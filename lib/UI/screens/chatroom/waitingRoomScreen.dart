@@ -79,7 +79,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                   child: ListView(
                     children: widget.players.map((player) {
                       return profilePictureName(
-                          name: player[
+                          playerID: player[
                               'name']!); // Replace with actual player data
                     }).toList(),
                   ),

@@ -1,11 +1,8 @@
-import 'dart:ffi';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:password_generator/src/password_generator.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/screens/Room_screen.dart';
-
 
 class RoomInputWidget extends StatefulWidget {
   const RoomInputWidget({super.key});
@@ -16,8 +13,6 @@ class RoomInputWidget extends StatefulWidget {
 }
 
 class _RoomInputWidgetState extends State<RoomInputWidget> {
-
-
   final List<int> players = <int>[3, 4, 5, 6, 7, 8];
   final List<int> countDown = <int>[30, 45, 60, 90, 120];
   final List<int> rounds = <int>[3, 4, 5];
@@ -41,8 +36,6 @@ class _RoomInputWidgetState extends State<RoomInputWidget> {
     roundsValue = rounds.first;
   }
 
-
-
   // from the widget tree to prevent memory leak.
   @override
   void refresh() {
@@ -53,28 +46,29 @@ class _RoomInputWidgetState extends State<RoomInputWidget> {
 
   // Function that will be called when the 'Confirm' button is pressed.
   void _onConfirm() async {
-      // Reference to Firestore
-      final firestore = FirebaseFirestore.instance;
-      try {
-        // Adding the room to a collection in Firestore
-        await firestore.collection('rooms').add({
-          'countdown': countDownValue,
-          'id': roomID,
-          'players': playersValue,
-          'rounds': roundsValue,
-          'timestamp' : FieldValue.serverTimestamp(),
-        });
-        // Optional: Show a success message or perform other actions upon successful write
-        if (kDebugMode) {
-          print('room added to Firestore: $roomID , with $playersValue players, $countDownValue second count down and $roundsValue rounds at ${FieldValue.serverTimestamp()}');
-        }
-        //refresh(); doesnt work correctly
-      } catch (e) {
-        // Handle any errors here
-        if (kDebugMode) {
-          print('Error adding room to Firestore: $e');
-        }
+    // Reference to Firestore
+    final firestore = FirebaseFirestore.instance;
+    try {
+      // Adding the room to a collection in Firestore
+      await firestore.collection('rooms').add({
+        'countdown': countDownValue,
+        'id': roomID,
+        'players': playersValue,
+        'rounds': roundsValue,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+      // Optional: Show a success message or perform other actions upon successful write
+      if (kDebugMode) {
+        print(
+            'room added to Firestore: $roomID , with $playersValue players, $countDownValue second count down and $roundsValue rounds at ${FieldValue.serverTimestamp()}');
       }
+      //refresh(); doesnt work correctly
+    } catch (e) {
+      // Handle any errors here
+      if (kDebugMode) {
+        print('Error adding room to Firestore: $e');
+      }
+    }
   }
 
   // The build method of the widget. This is what describes how the UI of the widget looks.
@@ -88,19 +82,18 @@ class _RoomInputWidgetState extends State<RoomInputWidget> {
           width: 240,
           child: DropdownButtonFormField<int>(
             decoration: InputDecoration(
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(width: 3, color: Colors.deepPurpleAccent)
-              )
-            ),
-              value:playersValue,
-              items: players
-                  .map((item) => DropdownMenuItem<int>(
-                        value: item,
-                        child: Text(item.toString()),
-                      ))
-                  .toList(),
-              onChanged: (item) => setState(() => playersValue = item),
+                enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide:
+                        BorderSide(width: 3, color: Colors.deepPurpleAccent))),
+            value: playersValue,
+            items: players
+                .map((item) => DropdownMenuItem<int>(
+                      value: item,
+                      child: Text(item.toString()),
+                    ))
+                .toList(),
+            onChanged: (item) => setState(() => playersValue = item),
           ),
         ),
         SizedBox(
@@ -109,15 +102,14 @@ class _RoomInputWidgetState extends State<RoomInputWidget> {
             decoration: InputDecoration(
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(width: 3, color: Colors.deepPurpleAccent)
-                )
-            ),
-            value:countDownValue,
+                    borderSide:
+                        BorderSide(width: 3, color: Colors.deepPurpleAccent))),
+            value: countDownValue,
             items: countDown
                 .map((item) => DropdownMenuItem<int>(
-              value: item,
-              child: Text(item.toString()),
-            ))
+                      value: item,
+                      child: Text(item.toString()),
+                    ))
                 .toList(),
             onChanged: (item) => setState(() => countDownValue = item),
           ),
@@ -128,15 +120,14 @@ class _RoomInputWidgetState extends State<RoomInputWidget> {
             decoration: InputDecoration(
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(width: 3, color: Colors.deepPurpleAccent)
-                )
-            ),
-            value:roundsValue,
+                    borderSide:
+                        BorderSide(width: 3, color: Colors.deepPurpleAccent))),
+            value: roundsValue,
             items: rounds
                 .map((item) => DropdownMenuItem<int>(
-              value: item,
-              child: Text(item.toString()),
-            ))
+                      value: item,
+                      child: Text(item.toString()),
+                    ))
                 .toList(),
             onChanged: (item) => setState(() => roundsValue = item),
           ),

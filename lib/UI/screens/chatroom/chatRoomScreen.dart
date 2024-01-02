@@ -1,20 +1,19 @@
-// ignore_for_file: library_private_types_in_public_api
-
 import 'package:flutter/material.dart';
-import 'package:rizz/UI/screens/chat/chatScreen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
+import 'package:rizz/UI/screens/chat/chatScreen.dart';
 
 /// ChatRoomScreen allows players to select other players before starting a chat session.
 class ChatRoomScreen extends StatefulWidget {
-  final String playerName; // Name of the current player
-  final String avatarID; // Avatar ID of the current player
+  final String playerID;
+  final String roomID;
 
   const ChatRoomScreen({
     Key? key,
-    required this.playerName,
-    required this.avatarID,
+    required this.playerID,
+    required this.roomID,
   }) : super(key: key);
 
   @override
@@ -22,29 +21,48 @@ class ChatRoomScreen extends StatefulWidget {
 }
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
-  List<String> selectedPlayers = []; // List to keep track of selected players
+  List<String> selectedPlayers = [];
 
-  /// Toggle the selection of a player.
-  void _togglePlayerSelection(String playerName) {
+  Future<List<String>> _fetchPlayerIDs() async {
+    List<String> playerIDs = [];
+    try {
+      // Access the specific room document using the roomID
+      var roomSnapshot = await FirebaseFirestore.instance
+          .collection('rooms')
+          .where('id', isEqualTo: widget.roomID)
+          .limit(1)
+          .get();
+
+      // Check if the room exists
+      if (roomSnapshot.docs.isNotEmpty) {
+        // Access the players subcollection of this room
+        var playersSnapshot =
+            await roomSnapshot.docs.first.reference.collection('players').get();
+
+        // Add each playerID to the list
+        for (var player in playersSnapshot.docs) {
+          String checkingPlayerID;
+          playerIDs.add(player.id);
+        }
+      }
+    } catch (e) {
+      print('Error fetching player IDs: $e');
+    }
+    return playerIDs;
+  }
+
+  void _togglePlayerSelection(String playerID) {
     setState(() {
-      if (selectedPlayers.contains(playerName)) {
-        selectedPlayers.remove(playerName); // Remove player from the list
+      if (selectedPlayers.contains(playerID)) {
+        selectedPlayers.remove(playerID);
       } else {
-        selectedPlayers.add(playerName); // Add player to the list
+        selectedPlayers.add(playerID);
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // Player data (ideally from game state or backend)
-    List<Map<String, String>> players = [
-      {'name': 'Candy', 'avatarID': '1'},
-      {'name': 'Carl', 'avatarID': '5'},
-      {'name': 'Simon', 'avatarID': '7'},
-      // ... more player data
-    ];
-
     return Scaffold(
       body: Stack(
         children: [
@@ -60,11 +78,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               children: [
                 const SizedBox(height: 20),
                 profilePictureName(
-                  name: widget.playerName,
-                  avatarID: widget.avatarID,
-                ), // Display current player's profile at the top
+                  playerID: widget.playerID,
+                ),
                 const SizedBox(height: 20),
-                // Round information and instructions
                 const Text(
                   "ROUND 1",
                   textAlign: TextAlign.center,
@@ -85,34 +101,43 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   ),
                 ),
                 const SizedBox(height: 30),
-                // Grid of players to select from
-                Expanded(
-                  child: GridView.builder(
-                    padding: const EdgeInsets.all(6.0),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      childAspectRatio: 3 / 3,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                    ),
-                    itemCount: players.length,
-                    itemBuilder: (context, index) {
-                      final player = players[index];
-                      final isSelected =
-                          selectedPlayers.contains(player['name']);
-                      return GestureDetector(
-                        onTap: () => _togglePlayerSelection(player['name']!),
-                        child: Opacity(
-                          opacity: isSelected ? 0.3 : 1,
-                          child: profilePictureName(
-                            name: player['name']!,
-                            avatarID: player['avatarID']!,
-                          ),
+                FutureBuilder<List<String>>(
+                  future: _fetchPlayerIDs(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const CircularProgressIndicator();
+                    }
+                    if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                      return const Text('No players found');
+                    }
+                    List<String> playerIDs = snapshot.data!;
+                    return Expanded(
+                      child: GridView.builder(
+                        padding: const EdgeInsets.all(6.0),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          childAspectRatio: 3 / 3,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
                         ),
-                      );
-                    },
-                  ),
+                        itemCount: playerIDs.length,
+                        itemBuilder: (context, index) {
+                          final playerID = playerIDs[index];
+                          final isSelected = selectedPlayers.contains(playerID);
+                          return GestureDetector(
+                            onTap: () => _togglePlayerSelection(playerID),
+                            child: Opacity(
+                              opacity: isSelected ? 0.3 : 1,
+                              child: profilePictureName(
+                                playerID: playerID,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
                 buttonTemplate(
                   text: 'Next',
@@ -122,17 +147,18 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => const ChatScreen()),
+                        builder: (context) => const ChatScreen(),
+                      ),
                     );
                   },
                 ),
                 const SizedBox(height: 60),
-                const Positioned(
+                Positioned(
                   left: 50,
                   right: 50,
                   bottom: 30,
                   child: RoomCodeWidget(
-                    roomCode: 'YourRoomCode', // Actual room code
+                    roomCode: widget.roomID,
                   ),
                 ),
                 const SizedBox(height: 30),
