@@ -42,7 +42,7 @@ class RoomChecker {
       final roomDocument = querySnapshot.docs.first;
 
       // Extract the maximum number of players allowed in the room.
-      final int maxPlayers = roomDocument.data()?['players'] ?? 0;
+      final int maxPlayers = roomDocument.data()['players'] ?? 0;
 
       // Then, get the current number of players in the 'players' subcollection.
       final playersSnapshot = await _firestore

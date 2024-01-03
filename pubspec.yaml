@@ -78,6 +78,8 @@ flutter:
     - lib/assets/profilepictures/dp5.png
     - lib/assets/profilepictures/dp6.png
     - lib/assets/profilepictures/dp7.png
+    - lib/assets/profilepictures/dp8.png
+
 
 
   # To add assets to your application, add an assets section, like this:

@@ -60,7 +60,7 @@ class startScreen extends StatelessWidget {
                       );
                     },
                   ),
-                  const SizedBox(width: 30), // Spacer between buttons
+                  const SizedBox(width: 20), // Spacer between buttons
 
                   // Button to create a new room
                   buttonTemplate(

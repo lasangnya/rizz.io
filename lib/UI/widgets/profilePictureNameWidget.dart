@@ -26,7 +26,11 @@ class _profilePictureNameState extends State<profilePictureName> {
       return querySnapshot.docs.first
           .data(); // Return the data of the first document found.
     } else {
-      throw Exception('Player not found with id: ${widget.playerID}');
+      //if no data found
+      return {
+        'name': 'N/A',
+        'avatarID': '8',
+      };
     }
   }
 
@@ -55,8 +59,8 @@ class _profilePictureNameState extends State<profilePictureName> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 120.0,
-              height: 120.0,
+              width: 80.0,
+              height: 80.0,
               decoration: BoxDecoration(
                 color: const Color(0xFFFFE5E5),
                 shape: BoxShape.circle,
