@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
+import 'package:rizz/UI/stateful_widgets/playerGridItem.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
@@ -10,11 +11,13 @@ import 'package:rizz/UI/screens/chat/chatScreen.dart';
 class ChatRoomScreen extends StatefulWidget {
   final String playerID;
   final String roomID;
+  final int roundNumber;
 
   const ChatRoomScreen({
     Key? key,
     required this.playerID,
     required this.roomID,
+    required this.roundNumber,
   }) : super(key: key);
 
   @override
@@ -23,10 +26,16 @@ class ChatRoomScreen extends StatefulWidget {
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
   List<String> selectedPlayers = [];
+  List<String> playerIDs = [];
   DateTime? lastPressed;
 
-  Future<List<String>> _fetchPlayerIDs() async {
-    List<String> playerIDs = [];
+  @override
+  void initState() {
+    super.initState();
+    _fetchPlayerIDs(); //fetch playerID's when initializing the widget
+  }
+
+  Future<void> _fetchPlayerIDs() async {
     try {
       // Access the specific room document using the roomID
       var roomSnapshot = await FirebaseFirestore.instance
@@ -41,16 +50,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         var playersSnapshot =
             await roomSnapshot.docs.first.reference.collection('players').get();
 
-        // Add each playerID to the list
+        // Initialize a temporary list to store other player IDs
+        List<String> otherPlayerIDs = [];
+
+        // Add playerID to the list, excluding the current player
         for (var player in playersSnapshot.docs) {
-          String checkingPlayerID;
-          playerIDs.add(player.id);
+          String checkingPlayerID = player.id;
+          if (checkingPlayerID != widget.playerID) {
+            otherPlayerIDs.add(player.id);
+          }
         }
+
+        // Update the playerIDs state variable with the fetched list
+        setState(() {
+          playerIDs = otherPlayerIDs;
+        });
       }
     } catch (e) {
       print('Error fetching player IDs: $e');
     }
-    return playerIDs;
   }
 
   void _togglePlayerSelection(String playerID) {
@@ -115,10 +133,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     playerID: widget.playerID,
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    "ROUND 1",
+                  Text(
+                    "ROUND $widget.roundNumber",
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 16.0,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF445069),
@@ -135,44 +153,28 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     ),
                   ),
                   const SizedBox(height: 30),
-                  FutureBuilder<List<String>>(
-                    future: _fetchPlayerIDs(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const CircularProgressIndicator();
-                      }
-                      if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                        return const Text('No players found');
-                      }
-                      List<String> playerIDs = snapshot.data!;
-                      return Expanded(
-                        child: GridView.builder(
-                          padding: const EdgeInsets.all(6.0),
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            childAspectRatio: 3 / 3,
-                            crossAxisSpacing: 10,
-                            mainAxisSpacing: 10,
-                          ),
-                          itemCount: playerIDs.length,
-                          itemBuilder: (context, index) {
-                            final playerID = playerIDs[index];
-                            final isSelected =
-                                selectedPlayers.contains(playerID);
-                            return GestureDetector(
-                              onTap: () => _togglePlayerSelection(playerID),
-                              child: Opacity(
-                                opacity: isSelected ? 0.3 : 1,
-                                child: profilePictureName(
-                                  playerID: playerID,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    },
+                  Expanded(
+                    child: GridView.builder(
+                      padding: const EdgeInsets.all(6.0),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        childAspectRatio: 3 / 3,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                      ),
+                      itemCount: playerIDs
+                          .length, // Use the playerIDs list from your state
+                      itemBuilder: (context, index) {
+                        final playerID = playerIDs[index];
+                        final isSelected = selectedPlayers.contains(playerID);
+                        return PlayerGridItem(
+                          playerID: playerID,
+                          isSelected: isSelected,
+                          onTap: () => _togglePlayerSelection(playerID),
+                        );
+                      },
+                    ),
                   ),
                   buttonTemplate(
                     text: 'Next',

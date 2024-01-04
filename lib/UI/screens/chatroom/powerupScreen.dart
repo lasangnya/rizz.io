@@ -52,6 +52,7 @@ class _PowerupScreenState extends State<PowerupScreen> {
         builder: (context) => ChatRoomScreen(
           playerID: widget.playerID,
           roomID: widget.roomID,
+          roundNumber: 1,
         ),
       ),
     );
@@ -140,7 +141,7 @@ class _PowerupScreenState extends State<PowerupScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 100), // Space before RoomCodeWidget
+                  const SizedBox(height: 60), // Space before RoomCodeWidget
                 ],
               ),
             ),
