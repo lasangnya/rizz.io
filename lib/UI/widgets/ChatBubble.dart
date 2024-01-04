@@ -50,13 +50,13 @@ class ChatBubble extends StatelessWidget {
             ),
           ),
           // Optional: Uncomment below to display sender's name and time below the message bubble.
-          /*Text(
+          Text(
             '$senderName, $time',
             style: const TextStyle(
               fontSize: 12,
               color: Colors.grey,
             ),
-          ),*/
+          ),
         ],
       ),
     );

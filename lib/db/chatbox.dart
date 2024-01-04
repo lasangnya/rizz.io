@@ -89,11 +89,6 @@ class _ChatBoxState extends State<ChatBox> {
                 return ListTile(
                   title: Text(data['message']),
                   subtitle: Text('From: ${data['sender']} - To: ${data['receiver']}'),
-                  // tileColor: isSender ? Colors.blue[100] : Colors.green[100], // Change the background color based on sender/receiver
-                  // contentPadding: isSender
-                  //     ? EdgeInsets.only(left: 8.0, right: 64.0) // Adjust padding for sender's messages
-                  //     : EdgeInsets.only(left: 64.0, right: 8.0), // Adjust padding for receiver's messages
-                  isThreeLine: true,
                 );
               }).toList(),
             );

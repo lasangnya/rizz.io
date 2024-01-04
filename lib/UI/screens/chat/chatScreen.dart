@@ -4,11 +4,21 @@ import 'package:rizz/UI/screens/chatroom/waitingRoomScreen.dart';
 import 'package:rizz/UI/widgets/ActionButton.dart';
 import 'package:rizz/UI/widgets/ChatBubble.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// ChatScreen is a widget for displaying and managing chat interactions in the game.
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({Key? key}) : super(key: key);
+  final String roomId; // Identifier for the chat room
+  final String senderId; // Identifier for the sender
+  final String receiverId; // Identifier for the receiver
+
+  const ChatScreen({
+    Key? key,
+    required this.roomId,
+    required this.senderId,
+    required this.receiverId,
+  }) : super(key: key);
 
   @override
   _ChatScreenState createState() => _ChatScreenState();
@@ -16,21 +26,54 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
-  final List<Map<String, dynamic>> messages = [];
   final ScrollController _scrollController = ScrollController();
 
   int playerScore = 0;
+  late Future<DocumentSnapshot<Map<String, dynamic>>> _futureDocumentSnapshot;
+  late String _documentID;
+  late Future<String> _futureSender;
+  late Future<String> _futureReceiver;
+  late String _senderName;
+  late String _receiverName;
+
+  void initState() {
+    super.initState();
+
+    // Initialize your future variables in initState
+
+    // Get information about the chat room
+    _futureDocumentSnapshot =
+        getFutureDocumentSnapshotFromRef('rooms', 'id', widget.roomId);
+    // Set up listeners to update chat room
+    _futureDocumentSnapshot.then((value) {
+      setState(() {
+        DocumentSnapshot<Map<String, dynamic>> documentSnapshot = value;
+        _documentID = documentSnapshot.id;
+      });
+    });
+
+    // Get information about the Sender and the the Receiver
+    _futureSender = getPlayerNameFromRef('players', 'id', widget.senderId);
+    _futureReceiver = getPlayerNameFromRef('players', 'id', widget.receiverId);
+
+    // Set up listeners to update sender and receiver names
+    _futureSender.then((value) {
+      setState(() {
+        _senderName = value;
+      });
+    });
+
+    _futureReceiver.then((value) {
+      setState(() {
+        _receiverName = value;
+      });
+    });
+  }
+
+
 
   /// Handles the action when the 'Heart' button is pressed
   void _handleHeart() {
-    setState(() {
-      messages.add({
-        'content': "Hello! How are you?",
-        'sentByMe': false,
-        'senderName': 'Other Person',
-        'time': 'Now',
-      });
-    });
     _scrollToBottom();
   }
 
@@ -60,12 +103,8 @@ class _ChatScreenState extends State<ChatScreen> {
     if (messageText.isNotEmpty) {
       setState(() {
         // Add a new message to the chat
-        messages.add({
-          'content': messageText,
-          'sentByMe': true,
-          'senderName': 'Sender',
-          'time': 'Now',
-        });
+        sendMessage(_documentID, _senderName, _receiverName,widget.roomId, widget.senderId, widget.receiverId,
+            messageText, 1);
         _messageController.clear(); // Clear the input field after sending
       });
 
@@ -77,115 +116,150 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     // Main UI layout of the ChatScreen
     return Scaffold(
-      body: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFFE5E5),
-              Color(0xFFFFFFFF),
-            ],
-          ),
-        ),
-        child: Column(
-          children: [
-            // Profile pictures and round information at the top
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                profilePictureName(name: "Receiver"),
-                SizedBox(
-                  width: 100,
-                ),
-                Column(
-                  children: [
-                    Text(
-                      "ROUND 1",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: Color(0xFF445069),
-                      ),
-                    ),
-                    Text(
-                      "00:28",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 24,
-                        color: Color(0xFF445069),
-                      ),
-                    ),
+      body: FutureBuilder(
+        // Use FutureBuilder to handle asynchronous data loading
+        future: Future.wait([
+          _futureDocumentSnapshot,
+          _futureSender,
+          _futureReceiver,
+        ]),
+        builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Text('Error: ${snapshot.error}');
+          } else {
+            // The rest of your build method using extracted values
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFFFE5E5),
+                    Color(0xFFFFFFFF),
                   ],
                 ),
-                SizedBox(
-                  width: 100,
-                ),
-                profilePictureName(name: "Sender"),
-              ],
-            ),
-            // Chat messages displayed in a scrollable list
-            Expanded(
-              child: ListView.builder(
-                reverse: false,
-                controller: _scrollController,
-                itemCount: messages.length,
-                itemBuilder: (context, index) {
-                  final message = messages[index];
-                  return ChatBubble(
-                    message: message['content'],
-                    isOut: message['sentByMe'],
-                    senderName: message['senderName'],
-                    time: message['time'],
-                  );
-                },
               ),
-            ),
-            // Heart and Reject action buttons
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ActionButton(
-                  heart: true,
-                  onPressed: _handleHeart,
-                ),
-                const SizedBox(
-                  width: 100,
-                ),
-                ActionButton(
-                  heart: false,
-                  onPressed: _handleReject,
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            // Chat input field and send button
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: const Color(0xFFFFFFFF),
-                      hintText: "Start typing",
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(25),
+              child: Column(
+                children: [
+                  // Profile pictures and round information at the top
+                   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      profilePictureName(name: _receiverName),
+                      const SizedBox(
+                        width: 100,
                       ),
-                    ),
+                      const Column(
+                        children: [
+                          Text(
+                            "ROUND 1",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Color(0xFF445069),
+                            ),
+                          ),
+                          Text(
+                            "00:28",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 24,
+                              color: Color(0xFF445069),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(
+                        width: 100,
+                      ),
+                      profilePictureName(name: _senderName),
+                    ],
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.send),
-                  color: const Color(0xFF756AB6),
-                  onPressed: _handleSend,
-                ),
-              ],
-            ),
-          ],
-        ),
+                  // Chat messages displayed in a scrollable list
+                  Expanded(
+                    child: _buildChatBubbleContent(_documentID,_senderName)
+                  ),
+                  // Heart and Reject action buttons
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ActionButton(
+                        heart: true,
+                        onPressed: _handleHeart,
+                      ),
+                      const SizedBox(
+                        width: 100,
+                      ),
+                      ActionButton(
+                        heart: false,
+                        onPressed: _handleReject,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  // Chat input field and send button
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _messageController,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: const Color(0xFFFFFFFF),
+                            hintText: "Start typing",
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25),
+                            ),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.send),
+                        color: const Color(0xFF756AB6),
+                        onPressed: _handleSend,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          }
+        },
       ),
+    );
+  }
+
+  // Asynchronous method to build the content of the message list.
+  Widget _buildChatBubbleContent(String documentID, String sender){
+    // Stream to get real-time messages
+    return StreamBuilder<QuerySnapshot>(
+      stream: getMessages(documentID, widget.senderId, widget.receiverId, 1),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return Text('Error: ${snapshot.error}');
+        switch (snapshot.connectionState) {
+          case ConnectionState.waiting:
+            return const Center(child: CircularProgressIndicator());
+          default:
+            return ListView(
+              controller: _scrollController,
+              children: snapshot.data!.docs.map((DocumentSnapshot document) {
+                Map<String, dynamic> data =
+                document.data() as Map<String, dynamic>;
+                // Check if the message is from the sender
+               bool isSender = data['sender'] == sender;
+                return ChatBubble(
+                  message: data['message'],
+                  isOut: isSender,
+                  senderName: data['sender'],
+                  time: data['time'].toString(),
+                );
+              }).toList(),
+            );
+        }
+      },
     );
   }
 
@@ -200,5 +274,80 @@ class _ChatScreenState extends State<ChatScreen> {
         );
       });
     }
+  }
+
+
+  // Stream function to get messages from Firestore in real-time.
+  Stream<QuerySnapshot> getMessages(
+      String documentID, String senderId, String receiverId, int roundNumber) {
+    // Create a common subcollection ID by combining sender and receiver IDs in ascending order
+    String subcollectionId =
+    senderId.compareTo(receiverId) < 0 ? '${senderId}_$receiverId' : '${receiverId}_$senderId';
+
+    return FirebaseFirestore.instance
+        .collection('rooms')
+        .doc(documentID)
+        .collection('messages')
+        .doc(subcollectionId) // Use the common subcollection ID
+        .collection('messages') // Subcollection for messages
+        .where('roundNumber', isEqualTo: roundNumber) // Filter by roundNumber
+        .orderBy('time') // Ordering messages by timestamp.
+        .snapshots(); // Real-time updates.
+  }
+
+// Function to send a message to Firestore.
+  Future<void> sendMessage(String documentID, String sender, String receiver, String roomId, String senderId, String receiverId,
+      String message, int roundNumber) async {
+    // Create a common subcollection ID by combining sender and receiver IDs in ascending order
+    String subcollectionId =
+    senderId.compareTo(receiverId) < 0 ? '${senderId}_$receiverId' : '${receiverId}_$senderId';
+
+    await FirebaseFirestore.instance
+        .collection('rooms')
+        .doc(documentID)
+        .collection('messages')
+        .doc(subcollectionId) // Use the subcollection ID
+        .collection('messages') // Create a subcollection for messages
+        .add({
+      'roomId': roomId, // Room ID.
+      'sender': sender, // Sender ID or name.
+      'receiver': receiver, // Receiver ID or name.
+      'message': message, // Message text.
+      'time': FieldValue.serverTimestamp(), // Timestamp of the message.
+      'roundNumber': roundNumber, // Round number for the message.
+    });
+  }
+
+  // Function to get a future document snapshot from Firestore.
+  Future<DocumentSnapshot<Map<String, dynamic>>> getFutureDocumentSnapshotFromRef(
+      String ref, String field, String value) async {
+    CollectionReference<Map<String, dynamic>> collectionRef =
+    FirebaseFirestore.instance.collection(ref);
+
+    // Create a query to retrieve documents where the specified field matches the value
+    QuerySnapshot<Map<String, dynamic>> querySnapshot =
+    await collectionRef.where(field, isEqualTo: value).get();
+
+    return querySnapshot.docs.first;
+  }
+
+// Function to get player name from Firestore.
+  Future<String> getPlayerNameFromRef(
+      String ref, String field, String value) async {
+    CollectionReference<Map<String, dynamic>> collectionRef =
+    FirebaseFirestore.instance.collection(ref);
+
+    // Create a query to retrieve documents where the specified field matches the value
+    QuerySnapshot<Map<String, dynamic>> querySnapshot =
+    await collectionRef.where(field, isEqualTo: value).get();
+
+    // Retrieve the first document from the result
+    DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+        querySnapshot.docs.first;
+
+    // Access the "name" field from the document
+    String playerName = documentSnapshot.data()?['name'] ?? '';
+
+    return playerName;
   }
 }

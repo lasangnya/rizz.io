@@ -1,16 +1,4 @@
-// I created a seperate class named chatbox in the folder db. Add this to where you see fit.
-//Also I was planning to save messages related to each room to as a seperate collection.
-//so messages can be retrieved faster
-//or may be we can save it in rounds. I was thinking like this.
-//But it can be different. Anyways we have to find a way to retieve messages faster.
 
-//every message should contain
-//room ID
-//sender
-//receiver
-//message
-//time
-//round number
 
 import 'package:flutter/material.dart';
 import 'package:circular_countdown_timer/circular_countdown_timer.dart';
