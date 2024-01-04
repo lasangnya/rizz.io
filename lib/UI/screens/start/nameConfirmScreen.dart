@@ -1,49 +1,71 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/chatroom/powerupScreen.dart';
 import 'package:rizz/UI/screens/start/roomConfigurationScreen.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/profilePictureWidget.dart';
+import 'package:rizz/screens/playerCreate.dart';
+import 'package:rizz/db/addPlayertoRoom.dart'; // Import your AddPlayertoRoom class
 
-/// NameConfirmScreen allows the user to confirm their name before joining or creating a room.
 class NameConfirmScreen extends StatefulWidget {
-  // Indicates whether the user has a room code (joining an existing room)
   final bool hasRoomCode;
+  final String roomCode;
 
-  const NameConfirmScreen({Key? key, required this.hasRoomCode})
-      : super(key: key);
+  const NameConfirmScreen({
+    Key? key,
+    required this.hasRoomCode,
+    required this.roomCode,
+  }) : super(key: key);
 
   @override
   _NameConfirmScreenState createState() => _NameConfirmScreenState();
 }
 
 class _NameConfirmScreenState extends State<NameConfirmScreen> {
-  // Controller for the text field where the user enters their name
   final TextEditingController _nameController = TextEditingController();
+  final AddPlayertoRoom _addPlayertoRoom =
+      AddPlayertoRoom(); // Instantiate AddPlayertoRoom
 
-  /// Confirms the entered name and navigates to the appropriate screen based on hasRoomCode.
-  void _confirmAndNavigate() {
+  void _confirmAndNavigate() async {
     final String enteredName = _nameController.text.trim();
+
     if (enteredName.isNotEmpty) {
-      // Navigate to PowerupScreen or RoomConfigurationScreen based on the value of hasRoomCode
+      // Use the PlayerCreateHandler to add the player to Firestore and get an ID
+      String playerID = await PlayerCreateHandler.addPlayerToFirestore(
+        playerName: enteredName,
+        avatarID: "1", // Default avatar ID
+      );
+
       if (widget.hasRoomCode) {
-        // Navigate to PowerupScreen if joining an existing room
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => PowerupScreen(
-              playerName: enteredName,
-              avatarID: '1', // Default avatar ID, can be updated as needed
-            ),
-          ),
+        // Use the AddPlayertoRoom class to add the player to the room
+        bool playerAdded = await _addPlayertoRoom.addPlayerToRoom(
+          roomID: widget.roomCode,
+          playerID: playerID,
         );
+
+        if (playerAdded) {
+          // If the player was successfully added, navigate to the PowerupScreen
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PowerupScreen(
+                playerID: playerID,
+                roomID: widget.roomCode,
+              ),
+            ),
+          );
+        } else {
+          // Handle the case where the player couldn't be added to the room
+          // Show an error message or take other appropriate actions
+        }
       } else {
-        // Navigate to RoomConfigurationScreen if creating a new room
+        // If not joining an existing room, navigate to the RoomConfigurationScreen
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => RoomConfigurationScreen(
-              playerName: enteredName,
-              avatarID: '1', // Default avatar ID, can be updated as needed
+              playerID: playerID,
             ),
           ),
         );
@@ -63,7 +85,6 @@ class _NameConfirmScreenState extends State<NameConfirmScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        // Background gradient decoration
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -76,12 +97,10 @@ class _NameConfirmScreenState extends State<NameConfirmScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            // Profile picture widget (can pass different avatar IDs based on user's choice)
             const profilePicture(
               AvatarID: '1',
             ),
             const SizedBox(height: 20),
-            // TextField for entering the player's name
             TextField(
               controller: _nameController,
               maxLength: 10,
@@ -96,7 +115,6 @@ class _NameConfirmScreenState extends State<NameConfirmScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            // Button to confirm the name and navigate to the next screen
             buttonTemplate(
               text: 'Confirm',
               color: const Color(0xFFFFFFFF),

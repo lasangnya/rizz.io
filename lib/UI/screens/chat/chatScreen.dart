@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
 import 'package:rizz/UI/screens/chatroom/waitingRoomScreen.dart';
+import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/ActionButton.dart';
 import 'package:rizz/UI/widgets/ChatBubble.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
@@ -35,6 +36,9 @@ class _ChatScreenState extends State<ChatScreen> {
   late Future<String> _futureReceiver;
   late String _senderName;
   late String _receiverName;
+  
+  DateTime? lastPressed;
+
 
   void initState() {
     super.initState();
@@ -83,15 +87,15 @@ class _ChatScreenState extends State<ChatScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const WaitingRoomScreen(
+        builder: (context) => WaitingRoomScreen(
           roundNumber: 3,
-          players: [
-            {'name': 'Candy', 'avatar': 'assets/candy.png'},
-            {'name': 'Carl', 'avatar': 'assets/carl.png'},
-            {'name': 'Simon', 'avatar': 'assets/simon.png'},
+          playerIDs: [
+            {'playerID': widget.playerID},
+            {'playerID': widget.playerID},
+            {'playerID': widget.playerID},
             // ... other player data
           ],
-          roomNumber: "Xydgshej5",
+          roomID: widget.roomID,
         ),
       ),
     );

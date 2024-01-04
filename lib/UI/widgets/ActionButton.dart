@@ -17,8 +17,8 @@ class ActionButton extends StatelessWidget {
   const ActionButton({
     Key? key,
     required this.heart,
-    this.width = 200, // Default width if not provided
-    this.height = 100, // Default height if not provided
+    this.width = 100, // Default width if not provided
+    this.height = 60, // Default height if not provided
     this.borderRadius = 10.0, // Default roundness if not provided
     required this.onPressed,
   }) : super(key: key);
@@ -36,11 +36,15 @@ class ActionButton extends StatelessWidget {
         ),
         fixedSize: Size(width, height), // Sets a fixed size for the button.
       ),
-      child: Image.asset(
-        heart
-            ? 'lib/assets/images/heart.png'
-            : 'lib/assets/images/bheart.png', // Chooses the image based on the heart flag.
-        fit: BoxFit.contain, // Ensures the image fits well within the button.
+      child: Padding(
+        padding:
+            const EdgeInsets.all(10.0), // Adjust the padding value as needed
+        child: Image.asset(
+          heart
+              ? 'lib/assets/images/heart.png'
+              : 'lib/assets/images/bheart.png',
+          fit: BoxFit.contain,
+        ),
       ),
     );
   }

@@ -25,7 +25,7 @@ class buttonTemplate extends StatelessWidget {
     required this.text,
     required this.color,
     required this.textColor,
-    this.width = 180, // Default width if not provided.
+    this.width = 150, // Default width if not provided.
     this.height = 50, // Default height if not provided.
     this.borderRadius = 15.0, // Default roundness if not provided.
     required this.onPressed,

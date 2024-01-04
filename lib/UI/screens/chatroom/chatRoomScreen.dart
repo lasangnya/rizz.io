@@ -2,7 +2,9 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:rizz/UI/screens/chat/chatScreen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rizz/UI/screens/start/startScreen.dart';
+import 'package:rizz/UI/stateful_widgets/playerGridItem.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
@@ -25,17 +27,19 @@ class ChatRoomScreen extends StatefulWidget {
 }
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
-  List<String> selectedPlayers = []; // List to keep track of selected players
+  List<String> selectedPlayers = [];
+  List<String> playerIDs = [];
+  DateTime? lastPressed;
 
 
 
   /// Toggle the selection of a player.
   void _togglePlayerSelection(String playerName) {
     setState(() {
-      if (selectedPlayers.contains(playerName)) {
-        selectedPlayers.remove(playerName); // Remove player from the list
+      if (selectedPlayers.contains(playerID)) {
+        selectedPlayers.remove(playerID);
       } else {
-        selectedPlayers.add(playerName); // Add player to the list
+        selectedPlayers.add(playerID);
       }
     });
   }

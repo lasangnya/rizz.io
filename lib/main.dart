@@ -26,7 +26,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       home: Scaffold(
-        body: Center(child: startScreen()
+        body: Center(child: startScreen(),
           //PlayerInputWidget(),
           //RoomInputWidget(),
           //RoomScreen(ID: 'All rooms info',),

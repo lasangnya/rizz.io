@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
@@ -6,14 +7,14 @@ import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
 /// WaitingRoomScreen displays a waiting room for players between rounds.
 class WaitingRoomScreen extends StatefulWidget {
   final int roundNumber; // Current round number
-  final List<Map<String, String>> players; // List of players in the room
-  final String roomNumber; // Room number identifier
+  final List<Map<String, String>> playerIDs; // List of players in the room
+  final String roomID; // Room number identifier
 
   const WaitingRoomScreen({
     Key? key,
     required this.roundNumber,
-    required this.players,
-    required this.roomNumber,
+    required this.playerIDs,
+    required this.roomID,
   }) : super(key: key);
 
   @override
@@ -23,6 +24,8 @@ class WaitingRoomScreen extends StatefulWidget {
 class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   bool allPlayersDone =
       false; // Flag to check if all players have completed the round
+
+  DateTime? lastPressed;
 
   @override
   void initState() {
@@ -41,7 +44,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => LeaderboardScreen(),
+            builder: (context) => LeaderboardScreen(
+              roomID: widget.roomID,
+            ),
           ),
         );
       }
@@ -50,58 +55,91 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 60),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFE5E5), Color(0xFFFFFFFF)],
+    return WillPopScope(
+      //WillPopScope monitors the back button.
+      onWillPop: () async {
+        final now = DateTime.now();
+        const maxDuration = Duration(seconds: 2);
+        final isWarning =
+            lastPressed == null || now.difference(lastPressed!) > maxDuration;
+
+        if (isWarning) {
+          lastPressed = DateTime.now();
+
+          const snackBar = SnackBar(
+            content: Text('Press back again to exit the game'),
+            duration: maxDuration,
+          );
+
+          ScaffoldMessenger.of(context)
+            ..removeCurrentSnackBar()
+            ..showSnackBar(snackBar);
+
+          return false; // Prevents the screen from being popped
+        } else {
+          // navigate back to the start screen
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const startScreen(),
+            ),
+          );
+          return false; // Allows the screen to be popped
+        }
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 60),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFE5E5), Color(0xFFFFFFFF)],
+                ),
+              ),
+              child: Column(
+                children: [
+                  // Display the current round number
+                  Text(
+                    'ROUND ${widget.roundNumber}',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF445069),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // Show a list of players in the waiting room
+                  Expanded(
+                    child: ListView(
+                      children: widget.playerIDs.map((playerID) {
+                        return profilePictureName(
+                            playerID: playerID[
+                                'playerID']!); // Replace with actual player data
+                      }).toList(),
+                    ),
+                  ),
+                  // Display a message while waiting for other players
+                  const Text(
+                    'Hang on while the others finish',
+                    style: TextStyle(
+                      color: Color(0xFF445069),
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // Room code widget to display the room number
+                  RoomCodeWidget(
+                    roomID: widget.roomID,
+                  ),
+                  const SizedBox(height: 20),
+                ],
               ),
             ),
-            child: Column(
-              children: [
-                // Display the current round number
-                Text(
-                  'ROUND ${widget.roundNumber}',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF445069),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                // Show a list of players in the waiting room
-                Expanded(
-                  child: ListView(
-                    children: widget.players.map((player) {
-                      return profilePictureName(
-                          name: player[
-                              'name']!); // Replace with actual player data
-                    }).toList(),
-                  ),
-                ),
-                // Display a message while waiting for other players
-                const Text(
-                  'Hang on while the others finish',
-                  style: TextStyle(
-                    color: Color(0xFF445069),
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                // Room code widget to display the room number
-                RoomCodeWidget(
-                  roomCode: widget.roomNumber,
-                ),
-                const SizedBox(height: 20),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

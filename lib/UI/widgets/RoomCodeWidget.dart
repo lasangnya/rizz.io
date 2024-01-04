@@ -5,16 +5,16 @@ import 'package:share_plus/share_plus.dart';
 /// RoomCodeWidget is used to display the room code and provide options to copy or share it.
 class RoomCodeWidget extends StatelessWidget {
   // roomCode is the unique identifier for the room.
-  final String roomCode;
+  final String roomID;
 
   const RoomCodeWidget({
     Key? key,
-    required this.roomCode,
+    required this.roomID,
   }) : super(key: key);
 
   /// Copies the room code to the clipboard and shows a confirmation snackbar.
   void _copyToClipboard(BuildContext context) {
-    Clipboard.setData(ClipboardData(text: roomCode));
+    Clipboard.setData(ClipboardData(text: roomID));
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Room code copied to clipboard!')),
     );
@@ -22,13 +22,13 @@ class RoomCodeWidget extends StatelessWidget {
 
   /// Shares the room code using the device's share sheet.
   void _shareRoomCode() {
-    Share.share('Join my room in Rizz.io with this code: $roomCode');
+    Share.share('Join my room in Rizz.io with this code: $roomID');
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 500,
+      width: 350,
       height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
@@ -52,7 +52,7 @@ class RoomCodeWidget extends StatelessWidget {
                     ),
                   ),
                   SelectableText(
-                    roomCode, // Displays the actual room code
+                    roomID, // Displays the actual room code
                     style: const TextStyle(
                       color: Color(0xFFE0AED0),
                       fontWeight: FontWeight.bold,
