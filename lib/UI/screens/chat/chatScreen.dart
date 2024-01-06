@@ -10,15 +10,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// ChatScreen is a widget for displaying and managing chat interactions in the game.
 
 class ChatScreen extends StatefulWidget {
-  final String roomId; // Identifier for the chat room
-  final String senderId; // Identifier for the sender
-  final String receiverId; // Identifier for the receiver
+  final String roomID; // Identifier for the chat room
+  final String senderID; // Identifier for the sender
+  final String receiverID; // Identifier for the receiver
 
   const ChatScreen({
     Key? key,
-    required this.roomId,
-    required this.senderId,
-    required this.receiverId,
+    required this.roomID,
+    required this.senderID,
+    required this.receiverID,
   }) : super(key: key);
 
   @override
@@ -47,7 +47,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     // Get information about the chat room
     _futureDocumentSnapshot =
-        getFutureDocumentSnapshotFromRef('rooms', 'id', widget.roomId);
+        getFutureDocumentSnapshotFromRef('rooms', 'id', widget.roomID);
     // Set up listeners to update chat room
     _futureDocumentSnapshot.then((value) {
       setState(() {
@@ -57,8 +57,8 @@ class _ChatScreenState extends State<ChatScreen> {
     });
 
     // Get information about the Sender and the the Receiver
-    _futureSender = getPlayerNameFromRef('players', 'id', widget.senderId);
-    _futureReceiver = getPlayerNameFromRef('players', 'id', widget.receiverId);
+    _futureSender = getPlayerNameFromRef('players', 'id', widget.senderID);
+    _futureReceiver = getPlayerNameFromRef('players', 'id', widget.receiverID);
 
     // Set up listeners to update sender and receiver names
     _futureSender.then((value) {
@@ -83,22 +83,22 @@ class _ChatScreenState extends State<ChatScreen> {
 
   /// Handles the action when the 'Reject' button is pressed
   void _handleReject() {
-    // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => WaitingRoomScreen(
-          roundNumber: 3,
-          playerIDs: [
-            {'playerID': widget.playerID},
-            {'playerID': widget.playerID},
-            {'playerID': widget.playerID},
-            // ... other player data
-          ],
-          roomID: widget.roomID,
-        ),
-      ),
-    );
+    // // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
+    // Navigator.push(
+    //   context,
+    //   MaterialPageRoute(
+    //     builder: (context) => WaitingRoomScreen(
+    //       roundNumber: 3,
+    //       playerIDs: [
+    //         {'playerID': widget.playerID},
+    //         {'playerID': widget.playerID},
+    //         {'playerID': widget.playerID},
+    //         // ... other player data
+    //       ],
+    //       roomID: widget.roomID,
+    //     ),
+    //   ),
+    // );
   }
 
   /// Handles the action when the 'Send' button is pressed
@@ -107,7 +107,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (messageText.isNotEmpty) {
       setState(() {
         // Add a new message to the chat
-        sendMessage(_documentID, _senderName, _receiverName,widget.roomId, widget.senderId, widget.receiverId,
+        sendMessage(_documentID, _senderName, _receiverName,widget.roomID, widget.senderID, widget.receiverID,
             messageText, 1);
         _messageController.clear(); // Clear the input field after sending
       });
@@ -152,7 +152,7 @@ class _ChatScreenState extends State<ChatScreen> {
                    Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      profilePictureName(name: _receiverName),
+                      profilePictureName(playerID: widget.receiverID,),
                       const SizedBox(
                         width: 100,
                       ),
@@ -179,7 +179,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       const SizedBox(
                         width: 100,
                       ),
-                      profilePictureName(name: _senderName),
+                      profilePictureName(playerID: widget.senderID,),
                     ],
                   ),
                   // Chat messages displayed in a scrollable list
@@ -240,7 +240,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _buildChatBubbleContent(String documentID, String sender){
     // Stream to get real-time messages
     return StreamBuilder<QuerySnapshot>(
-      stream: getMessages(documentID, widget.senderId, widget.receiverId, 1),
+      stream: getMessages(documentID, widget.senderID, widget.receiverID, 1),
       builder: (context, snapshot) {
         if (snapshot.hasError) return Text('Error: ${snapshot.error}');
         switch (snapshot.connectionState) {
