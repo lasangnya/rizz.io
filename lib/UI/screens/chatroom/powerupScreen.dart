@@ -52,6 +52,7 @@ class _PowerupScreenState extends State<PowerupScreen> {
         builder: (context) => ChatRoomScreen(
           playerID: widget.playerID,
           roomID: widget.roomID,
+          roundNumber: 1, //TEMPORARY
         ),
       ),
     );

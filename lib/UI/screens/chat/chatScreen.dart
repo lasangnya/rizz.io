@@ -104,8 +104,8 @@ class _ChatScreenState extends State<ChatScreen> {
     if (messageText.isNotEmpty) {
       setState(() {
         // Add a new message to the chat
-        sendMessage(_documentID, _senderName, _receiverName, widget.roomId,
-            widget.senderId, widget.receiverId, messageText, 1);
+        sendMessage(_documentID, _senderName, _receiverName, widget.roomID,
+            widget.senderID, widget.receiverID, messageText, 1);
         _messageController.clear(); // Clear the input field after sending
       });
 
