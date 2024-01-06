@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/start/nameConfirmScreen.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';

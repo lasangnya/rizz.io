@@ -36,9 +36,8 @@ class _ChatScreenState extends State<ChatScreen> {
   late Future<String> _futureReceiver;
   late String _senderName;
   late String _receiverName;
-  
-  DateTime? lastPressed;
 
+  DateTime? lastPressed;
 
   void initState() {
     super.initState();
@@ -74,8 +73,6 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-
-
   /// Handles the action when the 'Heart' button is pressed
   void _handleHeart() {
     _scrollToBottom();
@@ -84,7 +81,7 @@ class _ChatScreenState extends State<ChatScreen> {
   /// Handles the action when the 'Reject' button is pressed
   void _handleReject() {
     // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
-    Navigator.push(
+    /*Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => WaitingRoomScreen(
@@ -95,10 +92,10 @@ class _ChatScreenState extends State<ChatScreen> {
             {'playerID': widget.playerID},
             // ... other player data
           ],
-          roomID: widget.roomID,
+          roomID: widget.roomId,
         ),
       ),
-    );
+    );*/
   }
 
   /// Handles the action when the 'Send' button is pressed
@@ -107,8 +104,8 @@ class _ChatScreenState extends State<ChatScreen> {
     if (messageText.isNotEmpty) {
       setState(() {
         // Add a new message to the chat
-        sendMessage(_documentID, _senderName, _receiverName,widget.roomId, widget.senderId, widget.receiverId,
-            messageText, 1);
+        sendMessage(_documentID, _senderName, _receiverName, widget.roomId,
+            widget.senderId, widget.receiverId, messageText, 1);
         _messageController.clear(); // Clear the input field after sending
       });
 
@@ -149,10 +146,10 @@ class _ChatScreenState extends State<ChatScreen> {
               child: Column(
                 children: [
                   // Profile pictures and round information at the top
-                   Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      profilePictureName(name: _receiverName),
+                      profilePictureName(playerID: _receiverName),
                       const SizedBox(
                         width: 100,
                       ),
@@ -179,13 +176,12 @@ class _ChatScreenState extends State<ChatScreen> {
                       const SizedBox(
                         width: 100,
                       ),
-                      profilePictureName(name: _senderName),
+                      profilePictureName(playerID: _senderName),
                     ],
                   ),
                   // Chat messages displayed in a scrollable list
                   Expanded(
-                    child: _buildChatBubbleContent(_documentID,_senderName)
-                  ),
+                      child: _buildChatBubbleContent(_documentID, _senderName)),
                   // Heart and Reject action buttons
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -237,7 +233,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // Asynchronous method to build the content of the message list.
-  Widget _buildChatBubbleContent(String documentID, String sender){
+  Widget _buildChatBubbleContent(String documentID, String sender) {
     // Stream to get real-time messages
     return StreamBuilder<QuerySnapshot>(
       stream: getMessages(documentID, widget.senderId, widget.receiverId, 1),
@@ -251,9 +247,9 @@ class _ChatScreenState extends State<ChatScreen> {
               controller: _scrollController,
               children: snapshot.data!.docs.map((DocumentSnapshot document) {
                 Map<String, dynamic> data =
-                document.data() as Map<String, dynamic>;
+                    document.data() as Map<String, dynamic>;
                 // Check if the message is from the sender
-               bool isSender = data['sender'] == sender;
+                bool isSender = data['sender'] == sender;
                 return ChatBubble(
                   message: data['message'],
                   isOut: isSender,
@@ -280,13 +276,13 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-
   // Stream function to get messages from Firestore in real-time.
   Stream<QuerySnapshot> getMessages(
       String documentID, String senderId, String receiverId, int roundNumber) {
     // Create a common subcollection ID by combining sender and receiver IDs in ascending order
-    String subcollectionId =
-    senderId.compareTo(receiverId) < 0 ? '${senderId}_$receiverId' : '${receiverId}_$senderId';
+    String subcollectionId = senderId.compareTo(receiverId) < 0
+        ? '${senderId}_$receiverId'
+        : '${receiverId}_$senderId';
 
     return FirebaseFirestore.instance
         .collection('rooms')
@@ -300,11 +296,19 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
 // Function to send a message to Firestore.
-  Future<void> sendMessage(String documentID, String sender, String receiver, String roomId, String senderId, String receiverId,
-      String message, int roundNumber) async {
+  Future<void> sendMessage(
+      String documentID,
+      String sender,
+      String receiver,
+      String roomId,
+      String senderId,
+      String receiverId,
+      String message,
+      int roundNumber) async {
     // Create a common subcollection ID by combining sender and receiver IDs in ascending order
-    String subcollectionId =
-    senderId.compareTo(receiverId) < 0 ? '${senderId}_$receiverId' : '${receiverId}_$senderId';
+    String subcollectionId = senderId.compareTo(receiverId) < 0
+        ? '${senderId}_$receiverId'
+        : '${receiverId}_$senderId';
 
     await FirebaseFirestore.instance
         .collection('rooms')
@@ -323,14 +327,15 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // Function to get a future document snapshot from Firestore.
-  Future<DocumentSnapshot<Map<String, dynamic>>> getFutureDocumentSnapshotFromRef(
-      String ref, String field, String value) async {
+  Future<DocumentSnapshot<Map<String, dynamic>>>
+      getFutureDocumentSnapshotFromRef(
+          String ref, String field, String value) async {
     CollectionReference<Map<String, dynamic>> collectionRef =
-    FirebaseFirestore.instance.collection(ref);
+        FirebaseFirestore.instance.collection(ref);
 
     // Create a query to retrieve documents where the specified field matches the value
     QuerySnapshot<Map<String, dynamic>> querySnapshot =
-    await collectionRef.where(field, isEqualTo: value).get();
+        await collectionRef.where(field, isEqualTo: value).get();
 
     return querySnapshot.docs.first;
   }
@@ -339,11 +344,11 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<String> getPlayerNameFromRef(
       String ref, String field, String value) async {
     CollectionReference<Map<String, dynamic>> collectionRef =
-    FirebaseFirestore.instance.collection(ref);
+        FirebaseFirestore.instance.collection(ref);
 
     // Create a query to retrieve documents where the specified field matches the value
     QuerySnapshot<Map<String, dynamic>> querySnapshot =
-    await collectionRef.where(field, isEqualTo: value).get();
+        await collectionRef.where(field, isEqualTo: value).get();
 
     // Retrieve the first document from the result
     DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
