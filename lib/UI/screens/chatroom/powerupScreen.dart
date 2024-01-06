@@ -52,7 +52,6 @@ class _PowerupScreenState extends State<PowerupScreen> {
         builder: (context) => ChatRoomScreen(
           playerID: widget.playerID,
           roomID: widget.roomID,
-          roundNumber: 1,
         ),
       ),
     );
@@ -146,8 +145,8 @@ class _PowerupScreenState extends State<PowerupScreen> {
               ),
             ),
             Positioned(
-              left: 50,
-              right: 50,
+              left: 30,
+              right: 30,
               bottom: 20, // Position of RoomCodeWidget
               child: RoomCodeWidget(
                 roomID: widget.roomID, // Actual room code to be used

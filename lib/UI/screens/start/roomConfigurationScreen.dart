@@ -5,6 +5,7 @@ import 'package:rizz/UI/screens/chatroom/powerupScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/counterSelect.dart';
+import 'package:rizz/db/addPlayertoRoom.dart';
 import 'package:rizz/db/roomCreate.dart'; // Importing the CounterSelect widget
 
 /// RoomConfigurationScreen allows the user to configure the settings of a game room.
@@ -28,6 +29,9 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
   String selectedNumberOfRounds = '1';
 
   DateTime? lastPressed;
+
+  final AddPlayertoRoom _addPlayertoRoom =
+      AddPlayertoRoom(); // Instantiate AddPlayertoRoom
 
   // Options available for each setting
   final List<String> _numberOfPlayersOptions = ['4', '5', '6', '7', '8'];
@@ -133,19 +137,35 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
                       selectedNumberOfPlayers: numberOfPlayers,
                       selectedTimeLimit: selectedTimeLimit,
                       selectedNumberOfRounds: numberOfRounds);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PowerupScreen(
-                        playerID: widget.playerID,
-                        roomID: roomID,
-                        //forward the following to a necessary class
-                        //numberOfPlayers: _selectedNumberOfPlayers,
-                        //timeLimit: _selectedTimeLimit,
-                        //numberOfRounds: _selectedNumberOfRounds,
-                      ),
-                    ),
+                  //add current player to the 'players' sub collection in 'rooms' collection
+                  //if only room creation is successfull.
+                  bool playerAdded = await _addPlayertoRoom.addPlayerToRoom(
+                    roomID: roomID,
+                    playerID: widget.playerID,
                   );
+                  if (playerAdded) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PowerupScreen(
+                          playerID: widget.playerID,
+                          roomID: roomID,
+                          //forward the following to a necessary class
+                          //numberOfPlayers: _selectedNumberOfPlayers,
+                          //timeLimit: _selectedTimeLimit,
+                          //numberOfRounds: _selectedNumberOfRounds,
+                        ),
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content:
+                            Text('Room creation failed. Please try again.'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  }
                 },
               ),
             ],
