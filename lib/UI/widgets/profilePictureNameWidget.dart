@@ -54,6 +54,7 @@ class _profilePictureNameState extends State<profilePictureName> {
         final playerData = snapshot.data!;
         final playerName = playerData['name'] as String? ?? 'N/A';
         final avatarID = playerData['avatarID'] as String? ?? '1';
+        //final playerPoints = playerData['points'] as int ?? 0;
 
         return Column(
           mainAxisSize: MainAxisSize.min,

@@ -37,6 +37,7 @@ class PlayerCreateHandler {
         'accessory': 0, // Temporary test value for accessory.
         'faceEmoji': 0, // Temporary test value for face emoji.
         'shadeColor': 0, // Temporary test value for shade color.
+        'points': 0,
         'timestamp':
             FieldValue.serverTimestamp(), // Adding a server-side timestamp.
       });

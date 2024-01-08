@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
 import 'package:rizz/UI/screens/chatroom/waitingRoomScreen.dart';
@@ -29,13 +30,16 @@ class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
-  int playerScore = 0;
   late Future<DocumentSnapshot<Map<String, dynamic>>> _futureDocumentSnapshot;
   late String _documentID;
-  late Future<String> _futureSender;
-  late Future<String> _futureReceiver;
+  late Future<String> _futureSenderName;
+  late Future<String> _futureReceiverName;
   late String _senderName;
   late String _receiverName;
+  late Future<int> _futureSenderPoints;
+  late Future<int> _futureReceiverPoints;
+  late int _senderPoints;
+  late int _receiverPoints;
 
   DateTime? lastPressed;
 
@@ -56,25 +60,52 @@ class _ChatScreenState extends State<ChatScreen> {
     });
 
     // Get information about the Sender and the the Receiver
-    _futureSender = getPlayerNameFromRef('players', 'id', widget.senderID);
-    _futureReceiver = getPlayerNameFromRef('players', 'id', widget.receiverID);
+    _futureSenderName = getPlayerNameFromRef('players', 'id', widget.senderID, 'name');
+    _futureSenderPoints = getPlayerPointsFromRef('players', 'id', widget.senderID, 'points');
+    _futureReceiverName = getPlayerNameFromRef('players', 'id', widget.receiverID, 'name');
+    _futureReceiverPoints = getPlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
 
-    // Set up listeners to update sender and receiver names
-    _futureSender.then((value) {
+    // Set up listeners to update sender and receiver
+    _futureSenderName.then((value) {
       setState(() {
         _senderName = value;
       });
     });
+    _futureSenderPoints.then((value) {
+      setState(() {
+        _senderPoints = value;
+        if (kDebugMode) {
+          print(_senderPoints);
+        }
+      });
+    });
 
-    _futureReceiver.then((value) {
+    // Set up listeners to update receiver
+    _futureReceiverName.then((value) {
       setState(() {
         _receiverName = value;
+      });
+    });
+    _futureReceiverPoints.then((value) {
+      setState(() {
+        _receiverPoints = value;
+        if (kDebugMode) {
+          print(_receiverPoints);
+        }
       });
     });
   }
 
   /// Handles the action when the 'Heart' button is pressed
   void _handleHeart() {
+    increasePlayerPointsFromRef('players', 'id', widget.senderID, 'points');
+    _futureSenderPoints = getPlayerPointsFromRef('players', 'id', widget.senderID, 'points');
+    increasePlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
+    _futureReceiverPoints = getPlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
+    if (kDebugMode) {
+      //print(_senderPoints);
+      //print(_receiverPoints);
+    }
     _scrollToBottom();
   }
 
@@ -121,8 +152,10 @@ class _ChatScreenState extends State<ChatScreen> {
         // Use FutureBuilder to handle asynchronous data loading
         future: Future.wait([
           _futureDocumentSnapshot,
-          _futureSender,
-          _futureReceiver,
+          _futureSenderName,
+          _futureReceiverName,
+          _futureSenderPoints,
+          _futureReceiverPoints,
         ]),
         builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -342,7 +375,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
 // Function to get player name from Firestore.
   Future<String> getPlayerNameFromRef(
-      String ref, String field, String value) async {
+      String ref, String field, String value, String documentField) async {
     CollectionReference<Map<String, dynamic>> collectionRef =
         FirebaseFirestore.instance.collection(ref);
 
@@ -355,8 +388,62 @@ class _ChatScreenState extends State<ChatScreen> {
         querySnapshot.docs.first;
 
     // Access the "name" field from the document
-    String playerName = documentSnapshot.data()?['name'] ?? '';
+    String documentValue = documentSnapshot.data()?[documentField] ?? '';
 
-    return playerName;
+    return documentValue;
   }
+
+
+  // Function to get player points from Firestore.
+  Future<int> getPlayerPointsFromRef(
+      String ref, String field, String value, String documentField) async {
+    CollectionReference<Map<String, dynamic>> collectionRef =
+    FirebaseFirestore.instance.collection(ref);
+
+    // Create a query to retrieve documents where the specified field matches the value
+    QuerySnapshot<Map<String, dynamic>> querySnapshot =
+    await collectionRef.where(field, isEqualTo: value).get();
+
+    // Retrieve the first document from the result
+    DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+        querySnapshot.docs.first;
+
+    // Access the "name" field from the document
+    int documentValue = documentSnapshot.data()?[documentField];
+
+    return documentValue;
+  }
+
+  // Function to increase player points from Firestore.
+  Future<void> increasePlayerPointsFromRef(
+      String ref, String field, String value, String documentField) async {
+    CollectionReference<Map<String, dynamic>> collectionRef =
+    FirebaseFirestore.instance.collection(ref);
+
+    // Create a query to retrieve documents where the specified field matches the value
+    QuerySnapshot<Map<String, dynamic>> querySnapshot =
+    await collectionRef.where(field, isEqualTo: value).get();
+
+    // Check if any documents match the query
+    if (querySnapshot.docs.isNotEmpty) {
+      // Retrieve the first document from the result
+      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+          querySnapshot.docs.first;
+
+      // Get the current points
+      int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
+
+      // Update the points by incrementing it by 1
+      int newPoints = currentPoints + 1;
+
+      // Update the document directly
+      await documentSnapshot.reference.update({
+        documentField: newPoints,
+      });
+    } else {
+      // Handle the case where no documents match the query
+      print('No documents found for the specified query.');
+    }
+  }
+
 }
