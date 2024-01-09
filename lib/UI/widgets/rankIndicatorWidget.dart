@@ -8,15 +8,15 @@ class RankIndicatorWidget extends StatelessWidget {
   // name is the player's name to be displayed.
   final String playerID;
   // hearts is the count of hearts (positive score) a player has earned.
-  final int hearts;
+  final String points;
   // heartBreaks is the count of heartbreaks (negative score) a player has received.
-  final int heartBreaks;
+  final String rejects;
 
   const RankIndicatorWidget({
     Key? key,
     required this.playerID,
-    required this.hearts,
-    required this.heartBreaks,
+    required this.points,
+    required this.rejects,
   }) : super(key: key);
 
   @override
@@ -32,8 +32,8 @@ class RankIndicatorWidget extends StatelessWidget {
           const SizedBox(width: 16),
           // SizedBox for spacing between the profile picture and score indicators.
           ScoreIndicator(
-            hearts: hearts,
-            heartBreaks: heartBreaks,
+            hearts: points,
+            heartBreaks: rejects,
           ),
           // ScoreIndicator widget displays the player's hearts and heartBreaks scores.
         ],

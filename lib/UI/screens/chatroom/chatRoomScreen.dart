@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/UI/screens/chat/chatScreen.dart';
@@ -43,23 +44,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     // Initialize your future variables in initState
 
     // Get information about the chat room
-    getFutureDocumentSnapshotFromRef('rooms', 'id', widget.roomID).then((
-        value) {
+    getFutureDocumentSnapshotFromRef('rooms', 'id', widget.roomID)
+        .then((value) {
       setState(() {
         DocumentSnapshot<Map<String, dynamic>> documentSnapshot = value;
         _documentID = documentSnapshot.id;
 
         // Get information about the players IDs
-        getPlayerIDsFromRef('rooms', _documentID, 'players', 'playerID').then((
-            playerIDs) {
+        getPlayerIDsFromRef('rooms', _documentID, 'players', 'playerID')
+            .then((playerIDs) {
           _playerIDs = playerIDs;
           _playerIDs.remove(widget.playerID);
 
           // Fetch player names for each player ID
           _playerNames = [];
           Future.wait(
-            _playerIDs.map((playerID) =>
-                getPlayerNameFromRef("players", "id", playerID)),
+            _playerIDs.map(
+                (playerID) => getPlayerNameFromRef("players", "id", playerID)),
           ).then((playerNames) {
             setState(() {
               _playerNames = playerNames;
@@ -74,7 +75,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   Stream<List<String>>? playerIDsStream;
 
 //adding init funtion to load information at the start,
-
 
   void _togglePlayerSelection(String playerID) {
     setState(() {
@@ -167,7 +167,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         return GridView.builder(
                           padding: const EdgeInsets.all(6.0),
                           gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
+                              const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
                             childAspectRatio: 3 / 3,
                             crossAxisSpacing: 10,
@@ -177,7 +177,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           itemBuilder: (context, index) {
                             final playerID = playerIDs[index];
                             final isSelected =
-                            selectedPlayers.contains(playerID);
+                                selectedPlayers.contains(playerID);
                             return PlayerGridItem(
                               playerID: playerID,
                               isSelected: isSelected,
@@ -196,11 +196,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (context) =>
-                                ChatScreen(
+                            builder: (context) => ChatScreen(
                                   roomID: widget.roomID,
                                   senderID: widget.playerID,
-                                  receiverID: selectedPlayers.first,
+                                  receiverID: widget.playerID,
                                 )),
                       );
                     },
@@ -229,31 +228,33 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         .snapshots();
   }
 
-  Future<
-      DocumentSnapshot<Map<String, dynamic>>> getFutureDocumentSnapshotFromRef(
-      String ref, String field, String value) async {
+  Future<DocumentSnapshot<Map<String, dynamic>>>
+      getFutureDocumentSnapshotFromRef(
+          String ref, String field, String value) async {
     CollectionReference<Map<String, dynamic>> collectionRef =
-    FirebaseFirestore.instance.collection(ref);
+        FirebaseFirestore.instance.collection(ref);
 
     QuerySnapshot<Map<String, dynamic>> querySnapshot =
-    await collectionRef.where(field, isEqualTo: value).get();
+        await collectionRef.where(field, isEqualTo: value).get();
 
     return querySnapshot.docs.first;
   }
 
-  Future<List<String>> getPlayerIDsFromRef(String ref, String documentID,
-      String subRef, String field) async {
-    CollectionReference<Map<String, dynamic>> collectionRef =
-    FirebaseFirestore.instance.collection(ref).doc(documentID).collection(
-        subRef);
+  Future<List<String>> getPlayerIDsFromRef(
+      String ref, String documentID, String subRef, String field) async {
+    CollectionReference<Map<String, dynamic>> collectionRef = FirebaseFirestore
+        .instance
+        .collection(ref)
+        .doc(documentID)
+        .collection(subRef);
 
     QuerySnapshot<Map<String, dynamic>> querySnapshot =
-    await collectionRef.get();
+        await collectionRef.get();
 
     List<String> playerIDs = [];
 
     for (DocumentSnapshot<Map<String, dynamic>> documentSnapshot
-    in querySnapshot.docs) {
+        in querySnapshot.docs) {
       String playerID = documentSnapshot.data()?[field] ?? '';
       playerIDs.add(playerID);
     }
@@ -261,13 +262,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     return playerIDs;
   }
 
-  Future<String> getPlayerNameFromRef(String ref, String field,
-      String value) async {
+  Future<String> getPlayerNameFromRef(
+      String ref, String field, String value) async {
     CollectionReference<Map<String, dynamic>> collectionRef =
-    FirebaseFirestore.instance.collection(ref);
+        FirebaseFirestore.instance.collection(ref);
 
     QuerySnapshot<Map<String, dynamic>> querySnapshot =
-    await collectionRef.where(field, isEqualTo: value).get();
+        await collectionRef.where(field, isEqualTo: value).get();
 
     DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
         querySnapshot.docs.first;
@@ -292,9 +293,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       return playersSnapshot.docs
           .map((doc) => doc.id)
           .where((id) =>
-      id != widget.playerID) //exclude the current player from the list
+              id != widget.playerID) //exclude the current player from the list
           .toList();
     });
   }
 }
-

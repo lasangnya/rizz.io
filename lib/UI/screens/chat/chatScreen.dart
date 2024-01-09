@@ -60,10 +60,14 @@ class _ChatScreenState extends State<ChatScreen> {
     });
 
     // Get information about the Sender and the the Receiver
-    _futureSenderName = getPlayerNameFromRef('players', 'id', widget.senderID, 'name');
-    _futureSenderPoints = getPlayerPointsFromRef('players', 'id', widget.senderID, 'points');
-    _futureReceiverName = getPlayerNameFromRef('players', 'id', widget.receiverID, 'name');
-    _futureReceiverPoints = getPlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
+    _futureSenderName =
+        getPlayerNameFromRef('players', 'id', widget.senderID, 'name');
+    _futureSenderPoints =
+        getPlayerPointsFromRef('players', 'id', widget.senderID, 'points');
+    _futureReceiverName =
+        getPlayerNameFromRef('players', 'id', widget.receiverID, 'name');
+    _futureReceiverPoints =
+        getPlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
 
     // Set up listeners to update sender and receiver
     _futureSenderName.then((value) {
@@ -99,9 +103,11 @@ class _ChatScreenState extends State<ChatScreen> {
   /// Handles the action when the 'Heart' button is pressed
   void _handleHeart() {
     increasePlayerPointsFromRef('players', 'id', widget.senderID, 'points');
-    _futureSenderPoints = getPlayerPointsFromRef('players', 'id', widget.senderID, 'points');
+    _futureSenderPoints =
+        getPlayerPointsFromRef('players', 'id', widget.senderID, 'points');
     increasePlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
-    _futureReceiverPoints = getPlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
+    _futureReceiverPoints =
+        getPlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
     if (kDebugMode) {
       //print(_senderPoints);
       //print(_receiverPoints);
@@ -112,21 +118,21 @@ class _ChatScreenState extends State<ChatScreen> {
   /// Handles the action when the 'Reject' button is pressed
   void _handleReject() {
     // // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(
-    //     builder: (context) => WaitingRoomScreen(
-    //       roundNumber: 3,
-    //       playerIDs: [
-    //         {'playerID': widget.playerID},
-    //         {'playerID': widget.playerID},
-    //         {'playerID': widget.playerID},
-    //         // ... other player data
-    //       ],
-    //       roomID: widget.roomID,
-    //     ),
-    //   ),
-    // );
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => WaitingRoomScreen(
+          roundNumber: 3,
+          playerIDs: [
+            {'playerID': widget.senderID},
+            {'playerID': widget.receiverID},
+            {'playerID': widget.senderID},
+            // ... other player data
+          ],
+          roomID: widget.roomID,
+        ),
+      ),
+    );
   }
 
   /// Handles the action when the 'Send' button is pressed
@@ -182,9 +188,11 @@ class _ChatScreenState extends State<ChatScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      profilePictureName(playerID: widget.receiverID,),
+                      profilePictureName(
+                        playerID: widget.receiverID,
+                      ),
                       const SizedBox(
-                        width: 100,
+                        width: 30,
                       ),
                       const Column(
                         children: [
@@ -207,9 +215,11 @@ class _ChatScreenState extends State<ChatScreen> {
                         ],
                       ),
                       const SizedBox(
-                        width: 100,
+                        width: 30,
                       ),
-                      profilePictureName(playerID: widget.senderID,),
+                      profilePictureName(
+                        playerID: widget.senderID,
+                      ),
                     ],
                   ),
                   // Chat messages displayed in a scrollable list
@@ -393,16 +403,15 @@ class _ChatScreenState extends State<ChatScreen> {
     return documentValue;
   }
 
-
   // Function to get player points from Firestore.
   Future<int> getPlayerPointsFromRef(
       String ref, String field, String value, String documentField) async {
     CollectionReference<Map<String, dynamic>> collectionRef =
-    FirebaseFirestore.instance.collection(ref);
+        FirebaseFirestore.instance.collection(ref);
 
     // Create a query to retrieve documents where the specified field matches the value
     QuerySnapshot<Map<String, dynamic>> querySnapshot =
-    await collectionRef.where(field, isEqualTo: value).get();
+        await collectionRef.where(field, isEqualTo: value).get();
 
     // Retrieve the first document from the result
     DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
@@ -418,11 +427,11 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> increasePlayerPointsFromRef(
       String ref, String field, String value, String documentField) async {
     CollectionReference<Map<String, dynamic>> collectionRef =
-    FirebaseFirestore.instance.collection(ref);
+        FirebaseFirestore.instance.collection(ref);
 
     // Create a query to retrieve documents where the specified field matches the value
     QuerySnapshot<Map<String, dynamic>> querySnapshot =
-    await collectionRef.where(field, isEqualTo: value).get();
+        await collectionRef.where(field, isEqualTo: value).get();
 
     // Check if any documents match the query
     if (querySnapshot.docs.isNotEmpty) {
@@ -445,5 +454,4 @@ class _ChatScreenState extends State<ChatScreen> {
       print('No documents found for the specified query.');
     }
   }
-
 }

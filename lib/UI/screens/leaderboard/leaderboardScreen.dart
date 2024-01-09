@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
@@ -6,29 +7,69 @@ import 'package:rizz/UI/widgets/rankIndicatorWidget.dart';
 
 /// LeaderboardScreen displays the ranking of players based on their performance.
 
-class LeaderboardScreen extends StatelessWidget {
+class LeaderboardScreen extends StatefulWidget {
   final String roomID;
+
+  const LeaderboardScreen({Key? key, required this.roomID}) : super(key: key);
+
+  @override
+  _LeaderboardScreenState createState() => _LeaderboardScreenState();
+}
+
+class _LeaderboardScreenState extends State<LeaderboardScreen> {
+  late Stream<List<Map<String, dynamic>>> sortedPlayerScoresStream;
   DateTime? lastPressed;
 
-  LeaderboardScreen({
-    Key? key,
-    required this.roomID,
-  }) : super(key: key);
+  @override
+  void initState() {
+    super.initState();
+    _fetchAndSortPlayerScores();
+  }
 
-  // This would be replaced with actual player data from your game state or backend
-  final List<Map<String, dynamic>> playerScores = [
-    {'playerID': 'Candy', 'hearts': 4, 'heartBreaks': 2},
-    {'playerID': 'Carl', 'hearts': 2, 'heartBreaks': 0},
-    {'playerID': 'Sidney', 'hearts': 5, 'heartBreaks': 0},
-    // Add more player data here...
-  ];
+  void _fetchAndSortPlayerScores() {
+    sortedPlayerScoresStream = FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: widget.roomID) // Use roomID to query the room
+        .limit(1)
+        .snapshots()
+        .asyncMap((querySnapshot) async {
+      if (querySnapshot.docs.isNotEmpty) {
+        var roomDoc = querySnapshot.docs.first;
+        var playersCollection = roomDoc.reference.collection('players');
+        var playersSnapshot = await playersCollection.get();
+        List<Map<String, dynamic>> playerScores = [];
+
+        // Fetch each player's data using their ID
+        for (var playerDoc in playersSnapshot.docs) {
+          var playerID = playerDoc.id; // Get the player's ID
+          var playerQuerySnapshot = await FirebaseFirestore.instance
+              .collection('players')
+              .where('id',
+                  isEqualTo: playerID) // Query the 'players' collection
+              .limit(1)
+              .get();
+
+          if (playerQuerySnapshot.docs.isNotEmpty) {
+            var playerData = playerQuerySnapshot.docs.first.data();
+            playerData['id'] =
+                playerID; // Include the player's ID in the data map
+            playerScores.add(playerData);
+          }
+        }
+
+        // Sort the list of player scores based on 'points'
+        playerScores
+            .sort((a, b) => (b['points'] ?? 0).compareTo(a['points'] ?? 0));
+
+        return playerScores;
+      } else {
+        return <Map<String, dynamic>>[];
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Sort players based on the number of hearts (indicating their rank)
-    playerScores.sort(
-        (a, b) => b['hearts'].compareTo(a['hearts'])); // Sort players by hearts
-
     return WillPopScope(
       //WillPopScope monitors the back button.
       onWillPop: () async {
@@ -88,25 +129,38 @@ class LeaderboardScreen extends StatelessWidget {
                   const SizedBox(height: 80),
                   // List of players displayed in a scrollable view
                   Expanded(
-                    child: ListView.builder(
-                      itemCount: playerScores.length,
-                      itemBuilder: (context, index) {
-                        final player = playerScores[index];
-                        return Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.center, // Center horizontally
-                          children: [
-                            RankIndicatorWidget(
-                              playerID: player['playerID'],
-                              hearts: player['hearts'],
-                              heartBreaks: player['heartBreaks'],
-                            ),
-                          ],
+                    child: StreamBuilder<List<Map<String, dynamic>>>(
+                      stream: sortedPlayerScoresStream,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const CircularProgressIndicator();
+                        }
+                        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                          return const Text('No players found');
+                        }
+
+                        // The player data is already sorted by 'points'
+                        List<Map<String, dynamic>> sortedPlayerScores =
+                            snapshot.data!;
+
+                        return ListView.builder(
+                          itemCount: sortedPlayerScores.length,
+                          itemBuilder: (context, index) {
+                            final playerData = sortedPlayerScores[index];
+                            return RankIndicatorWidget(
+                              playerID: playerData['id'],
+                              points: playerData['points'] ??
+                                  '0', // passing points to the rank indicator
+                              rejects: playerData['rejects'] ??
+                                  '0', // pass points used for rejection here
+                            );
+                          },
                         );
                       },
                     ),
                   ),
-                  // Button to navigate to the next screen or round
+                  // Button to navigate to the next screen
                   buttonTemplate(
                     text: 'Next',
                     color: const Color(0xFF756AB6),
@@ -119,7 +173,7 @@ class LeaderboardScreen extends StatelessWidget {
                   Align(
                     alignment: Alignment.bottomCenter,
                     child: RoomCodeWidget(
-                      roomID: roomID, // Replace with actual room code
+                      roomID: widget.roomID,
                     ),
                   ),
                 ],

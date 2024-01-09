@@ -10,9 +10,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Initial Commit After Merge">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/UI/widgets/profilePictureNameWidget.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/widgets/profilePictureNameWidget.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chatroom/powerupScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chatroom/powerupScreen.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/screens/playerCreate.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/playerCreate.dart" afterDir="false" />
     </list>
