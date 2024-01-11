@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/UI/widgets/nameTag.dart';
+import 'package:rizz/db/playerDataManager.dart';
 
 class profilePictureName extends StatefulWidget {
   final String playerID; // The unique ID of the player.
@@ -9,35 +9,25 @@ class profilePictureName extends StatefulWidget {
       : super(key: key);
 
   @override
-  _profilePictureNameState createState() => _profilePictureNameState();
+  _profilePictureNameState createState() {
+    return _profilePictureNameState();
+  }
 }
 
 class _profilePictureNameState extends State<profilePictureName> {
-  Future<Map<String, dynamic>> fetchPlayerData() async {
-    final firestore = FirebaseFirestore.instance;
-    // We will search players by 'id' field instead of document ID.
-    final querySnapshot = await firestore
-        .collection('players')
-        .where('id', isEqualTo: widget.playerID)
-        .limit(1)
-        .get();
+  late Future<Map<String, dynamic>> _futurePlayerData;
 
-    if (querySnapshot.docs.isNotEmpty) {
-      return querySnapshot.docs.first
-          .data(); // Return the data of the first document found.
-    } else {
-      //if no data found
-      return {
-        'name': 'N/A',
-        'avatarID': '8',
-      };
-    }
+  @override
+  void initState() {
+    super.initState();
+    // Fetch player data using PlayerDataManager
+    _futurePlayerData = PlayerDataManager.fetchPlayerData(widget.playerID);
   }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Map<String, dynamic>>(
-      future: fetchPlayerData(),
+      future: _futurePlayerData,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const CircularProgressIndicator();
@@ -54,7 +44,6 @@ class _profilePictureNameState extends State<profilePictureName> {
         final playerData = snapshot.data!;
         final playerName = playerData['name'] as String? ?? 'N/A';
         final avatarID = playerData['avatarID'] as String? ?? '1';
-        //final playerPoints = playerData['points'] as int ?? 0;
 
         return Column(
           mainAxisSize: MainAxisSize.min,

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/chatroom/powerupScreen.dart';
 import 'package:rizz/UI/screens/start/avatarSelectionScreen.dart';
+import 'package:rizz/UI/screens/start/lobbyScreen.dart';
 import 'package:rizz/UI/screens/start/roomConfigurationScreen.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/profilePictureWidget.dart';
@@ -52,7 +53,7 @@ class _NameConfirmScreenState extends State<NameConfirmScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => PowerupScreen(
+              builder: (context) => LobbyScreen(
                 playerID: playerID,
                 roomID: widget.roomCode,
               ),

@@ -40,6 +40,8 @@ class _ChatScreenState extends State<ChatScreen> {
   late Future<int> _futureReceiverPoints;
   late int _senderPoints;
   late int _receiverPoints;
+  late Stream<int> _senderPointsStream;
+  late Stream<int> _receiverPointsStream;
 
   DateTime? lastPressed;
 
@@ -68,6 +70,13 @@ class _ChatScreenState extends State<ChatScreen> {
         getPlayerNameFromRef('players', 'id', widget.receiverID, 'name');
     _futureReceiverPoints =
         getPlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
+
+    // get realtime information for the player score floating widgets
+
+    _senderPointsStream =
+        getPlayerPointsStream('players', 'id', widget.senderID, 'points');
+    _receiverPointsStream =
+        getPlayerPointsStream('players', 'id', widget.receiverID, 'points');
 
     // Set up listeners to update sender and receiver
     _futureSenderName.then((value) {
@@ -188,8 +197,13 @@ class _ChatScreenState extends State<ChatScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      profilePictureName(
-                        playerID: widget.receiverID,
+                      // Receiver's profile picture and points
+                      StreamBuilder<int>(
+                        stream: _receiverPointsStream,
+                        builder: (context, snapshot) {
+                          return _buildFloatingActionButton(
+                              snapshot.data ?? 0, true);
+                        },
                       ),
                       const SizedBox(
                         width: 30,
@@ -217,8 +231,13 @@ class _ChatScreenState extends State<ChatScreen> {
                       const SizedBox(
                         width: 30,
                       ),
-                      profilePictureName(
-                        playerID: widget.senderID,
+                      // Sender's profile picture and points
+                      StreamBuilder<int>(
+                        stream: _senderPointsStream,
+                        builder: (context, snapshot) {
+                          return _buildFloatingActionButton(
+                              snapshot.data ?? 0, false);
+                        },
                       ),
                     ],
                   ),
@@ -272,6 +291,31 @@ class _ChatScreenState extends State<ChatScreen> {
           }
         },
       ),
+    );
+  }
+
+  //return floating button widget with profile pictures for sender and receiver
+  Widget _buildFloatingActionButton(int points, bool isReceiver) {
+    return Stack(
+      alignment: isReceiver ? Alignment.centerLeft : Alignment.centerRight,
+      children: [
+        profilePictureName(
+          playerID: isReceiver ? widget.receiverID : widget.senderID,
+        ),
+        Positioned(
+          left: isReceiver ? 0 : null,
+          right: isReceiver ? null : 0,
+          child: FloatingActionButton(
+            mini: true,
+            backgroundColor: Colors.red,
+            onPressed: () {}, // No action on press
+            child: Text(
+              '$points',
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -453,5 +497,20 @@ class _ChatScreenState extends State<ChatScreen> {
       // Handle the case where no documents match the query
       print('No documents found for the specified query.');
     }
+  }
+
+  // Stream function to get player points from Firestore in real-time.
+  Stream<int> getPlayerPointsStream(
+      String ref, String field, String value, String documentField) {
+    return FirebaseFirestore.instance
+        .collection(ref)
+        .where(field, isEqualTo: value)
+        .snapshots()
+        .map((snapshot) {
+      if (snapshot.docs.isNotEmpty) {
+        return snapshot.docs.first.data()?[documentField] ?? 0;
+      }
+      return 0;
+    });
   }
 }

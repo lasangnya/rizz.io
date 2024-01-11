@@ -170,8 +170,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                               const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
                             childAspectRatio: 3 / 3,
-                            crossAxisSpacing: 10,
-                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 0,
+                            mainAxisSpacing: 0,
                           ),
                           itemCount: playerIDs.length,
                           itemBuilder: (context, index) {

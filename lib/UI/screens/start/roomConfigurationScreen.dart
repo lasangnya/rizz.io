@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/chatroom/powerupScreen.dart';
+import 'package:rizz/UI/screens/start/lobbyScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/counterSelect.dart';
@@ -147,7 +148,7 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => PowerupScreen(
+                        builder: (context) => LobbyScreen(
                           playerID: widget.playerID,
                           roomID: roomID,
                           //forward the following to a necessary class
