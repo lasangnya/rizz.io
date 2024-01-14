@@ -42,6 +42,7 @@ dependencies:
   share_plus: ^7.2.1
   circular_countdown_timer: ^0.2.3
   rxdart: ^0.27.7
+  audioplayers : ^5.2.1
 
 dev_dependencies:
   flutter_test:
@@ -79,6 +80,13 @@ flutter:
     - lib/assets/profilepictures/dp6.png
     - lib/assets/profilepictures/dp7.png
     - lib/assets/profilepictures/dp8.png
+    - lib/assets/sounds/add_points_receiver.mp3
+    - lib/assets/sounds/error_sound.mp3
+    - lib/assets/sounds/incoming_message.mp3
+    - lib/assets/sounds/point_increase_receiver.mp3
+    - lib/assets/sounds/powerup_start.mp3
+    - lib/assets/sounds/surprised_sound.mp3
+
 
 
 

@@ -88,7 +88,7 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
               colors: [Color(0xFFFFE5E5), Color(0xFFFFFFFF)],
             ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 60.0),
+          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 20.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,

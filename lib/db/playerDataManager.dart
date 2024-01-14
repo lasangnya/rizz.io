@@ -22,7 +22,7 @@ class PlayerDataManager {
       _cache[playerID] = querySnapshot.docs.first.data();
       return _cache[playerID]!;
     } else {
-      return {'name': 'N/A', 'avatarID': '8'};
+      return {'name': 'N/A', 'avatarID': '8', 'points': '-'};
     }
   }
 }

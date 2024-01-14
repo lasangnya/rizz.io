@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/UI/screens/chatroom/powerupScreen.dart';
+import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/stateful_widgets/playerGridItem.dart';
+import 'package:rizz/UI/widgets/buttonTemplate.dart';
 
 class LobbyScreen extends StatefulWidget {
   final String roomID;
@@ -18,6 +20,10 @@ class LobbyScreen extends StatefulWidget {
 class _LobbyScreenState extends State<LobbyScreen> {
   Stream<List<String>>? playerIDsStream;
   int countdown = 5; // Initial countdown value for when the room is full
+
+  bool isButtonEnabled = false; // Track if the 'Next' button should be enabled
+
+  DateTime? lastPressed;
 
   @override
   void initState() {
@@ -49,7 +55,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         .snapshots()
         .map((snapshot) {
       if (snapshot.docs.isNotEmpty) {
-        return snapshot.docs.first.data()?['players'] ?? 0;
+        return snapshot.docs.first.data()['players'] ?? 0;
       } else {
         return 0;
       }
@@ -99,122 +105,164 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: StreamBuilder<int>(
-        stream: getMaxPlayersStream(widget.roomID),
-        builder: (context, maxPlayersSnapshot) {
-          if (!maxPlayersSnapshot.hasData) {
-            return const CircularProgressIndicator();
-          }
-          int maxPlayers = maxPlayersSnapshot.data!;
+    return WillPopScope(
+      onWillPop: () async {
+        final now = DateTime.now();
+        const maxDuration = Duration(seconds: 2);
+        final isWarning =
+            lastPressed == null || now.difference(lastPressed!) > maxDuration;
 
-          return StreamBuilder<int>(
-            stream: getCurrentPlayersStream(widget.roomID),
-            builder: (context, currentPlayersSnapshot) {
-              if (!currentPlayersSnapshot.hasData) {
-                return const CircularProgressIndicator();
-              }
-              int currentPlayers = currentPlayersSnapshot.data!;
-              int remainingPlayers = maxPlayers - currentPlayers;
+        if (isWarning) {
+          lastPressed = DateTime.now();
 
-              if (remainingPlayers <= 0 && countdown == 5) {
+          const snackBar = SnackBar(
+            content: Text('Press back again to exit the game'),
+            duration: maxDuration,
+          );
+
+          ScaffoldMessenger.of(context)
+            ..removeCurrentSnackBar()
+            ..showSnackBar(snackBar);
+
+          return false; // Prevents the screen from being popped
+        } else {
+          // Navigate back to the start screen
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const startScreen()),
+          );
+          return false; // Allows the screen to be popped
+        }
+      },
+      child: Scaffold(
+        body: StreamBuilder<int>(
+          stream: getMaxPlayersStream(widget.roomID),
+          builder: (context, maxPlayersSnapshot) {
+            if (!maxPlayersSnapshot.hasData) {
+              return const CircularProgressIndicator();
+            }
+            int maxPlayers = maxPlayersSnapshot.data!;
+
+            return StreamBuilder<int>(
+              stream: getCurrentPlayersStream(widget.roomID),
+              builder: (context, currentPlayersSnapshot) {
+                if (!currentPlayersSnapshot.hasData) {
+                  return const CircularProgressIndicator();
+                }
+                int currentPlayers = currentPlayersSnapshot.data!;
+                int remainingPlayers = maxPlayers - currentPlayers;
+
+                if (currentPlayers >= 4) {
+                  isButtonEnabled = true; // Enable the 'Next' button
+                }
+
+                /*if (remainingPlayers <= 0 && countdown == 5) {
                 startCountdown(); // Start countdown when room is full
-              }
+              }*/
 
-              return Stack(
-                children: [
-                  Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFFFFE5E5), Color(0xFFFFFFFF)],
+                return Stack(
+                  children: [
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFFFE5E5), Color(0xFFFFFFFF)],
+                        ),
                       ),
-                    ),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 40),
-                        const Text(
-                          "Game Lobby",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 24.0,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF445069),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 40),
+                          const Text(
+                            "Game Lobby",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 24.0,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF445069),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          "Waiting for $remainingPlayers more player(s) to join",
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 16.0,
-                            fontWeight: FontWeight.normal,
-                            color: Color(0xFF445069),
+                          const SizedBox(height: 10),
+                          Text(
+                            "Waiting for $remainingPlayers more player(s) to join",
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 16.0,
+                              fontWeight: FontWeight.normal,
+                              color: Color(0xFF445069),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 40),
-                        Expanded(
-                          child: StreamBuilder<List<String>>(
-                            stream: playerIDsStream,
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState ==
-                                  ConnectionState.waiting) {
-                                return const CircularProgressIndicator();
+                          const SizedBox(height: 40),
+                          Expanded(
+                            child: StreamBuilder<List<String>>(
+                              stream: playerIDsStream,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState ==
+                                    ConnectionState.waiting) {
+                                  return const CircularProgressIndicator();
+                                }
+                                if (!snapshot.hasData ||
+                                    snapshot.data!.isEmpty) {
+                                  return const Text(
+                                      'Waiting for players to join...');
+                                }
+                                List<String> playerIDs = snapshot.data!;
+                                return GridView.builder(
+                                  padding: const EdgeInsets.all(6.0),
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 3,
+                                    childAspectRatio: 3 / 3,
+                                    crossAxisSpacing: 0,
+                                    mainAxisSpacing: 0,
+                                  ),
+                                  itemCount: playerIDs.length,
+                                  itemBuilder: (context, index) {
+                                    final playerID = playerIDs[index];
+                                    return PlayerGridItem(
+                                      playerID: playerID,
+                                      isSelected: false,
+                                      onTap: () {},
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                          ),
+                          buttonTemplate(
+                            text: "Next",
+                            color: const Color(0xFFFFFFFF),
+                            textColor: const Color(0xFF445069),
+                            onPressed: () {
+                              if (isButtonEnabled) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => PowerupScreen(
+                                      playerID: widget.playerID,
+                                      roomID: widget.roomID,
+                                    ),
+                                  ),
+                                );
                               }
-                              if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                                return const Text(
-                                    'Waiting for players to join...');
-                              }
-                              List<String> playerIDs = snapshot.data!;
-                              return GridView.builder(
-                                padding: const EdgeInsets.all(6.0),
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  childAspectRatio: 3 / 3,
-                                  crossAxisSpacing: 0,
-                                  mainAxisSpacing: 0,
-                                ),
-                                itemCount: playerIDs.length,
-                                itemBuilder: (context, index) {
-                                  final playerID = playerIDs[index];
-                                  return PlayerGridItem(
-                                    playerID: playerID,
-                                    isSelected: false,
-                                    onTap: () {},
-                                  );
-                                },
-                              );
                             },
                           ),
-                        ),
-                        remainingPlayers <= 0
-                            ? Text(
-                                "Game will start in $countdown seconds",
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 16.0,
-                                  fontWeight: FontWeight.normal,
-                                  color: Color(0xFF445069),
-                                ),
-                              )
-                            : Container(),
-                        const SizedBox(height: 100),
-                      ],
+                          const SizedBox(height: 120),
+                        ],
+                      ),
                     ),
-                  ),
-                  Positioned(
-                    left: 30,
-                    right: 30,
-                    bottom: 20,
-                    child: RoomCodeWidget(roomID: widget.roomID),
-                  ),
-                ],
-              );
-            },
-          );
-        },
+                    Positioned(
+                      left: 30,
+                      right: 30,
+                      bottom: 20,
+                      child: RoomCodeWidget(roomID: widget.roomID),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

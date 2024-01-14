@@ -45,6 +45,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   DateTime? lastPressed;
 
+  @override
   void initState() {
     super.initState();
 
@@ -145,8 +146,9 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   /// Handles the action when the 'Send' button is pressed
-  void _handleSend() {
+  void _handleSend() async {
     final String messageText = _messageController.text;
+
     if (messageText.isNotEmpty) {
       setState(() {
         // Add a new message to the chat
@@ -161,135 +163,167 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Main UI layout of the ChatScreen
-    return Scaffold(
-      body: FutureBuilder(
-        // Use FutureBuilder to handle asynchronous data loading
-        future: Future.wait([
-          _futureDocumentSnapshot,
-          _futureSenderName,
-          _futureReceiverName,
-          _futureSenderPoints,
-          _futureReceiverPoints,
-        ]),
-        builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Text('Error: ${snapshot.error}');
-          } else {
-            // The rest of your build method using extracted values
-            return Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFFFFE5E5),
-                    Color(0xFFFFFFFF),
-                  ],
+    //willPopScope monitors the back button and restric the user from going back
+    return WillPopScope(
+      onWillPop: () async {
+        final now = DateTime.now();
+        const maxDuration = Duration(seconds: 2);
+        final isWarning =
+            lastPressed == null || now.difference(lastPressed!) > maxDuration;
+
+        if (isWarning) {
+          lastPressed = DateTime.now();
+
+          const snackBar = SnackBar(
+            content: Text('Press back again to exit the game'),
+            duration: maxDuration,
+          );
+
+          ScaffoldMessenger.of(context)
+            ..removeCurrentSnackBar()
+            ..showSnackBar(snackBar);
+
+          return false; // Prevents the screen from being popped
+        } else {
+          // Navigate back to the start screen
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const startScreen()),
+          );
+          return false; // Allows the screen to be popped
+        }
+      },
+      // Main UI layout of the ChatScreen
+      child: Scaffold(
+        body: FutureBuilder(
+          // Use FutureBuilder to handle asynchronous data loading
+          future: Future.wait([
+            _futureDocumentSnapshot,
+            _futureSenderName,
+            _futureReceiverName,
+            _futureSenderPoints,
+            _futureReceiverPoints,
+          ]),
+          builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Text('Error: ${snapshot.error}');
+            } else {
+              // The rest of your build method using extracted values
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFFFFE5E5),
+                      Color(0xFFFFFFFF),
+                    ],
+                  ),
                 ),
-              ),
-              child: Column(
-                children: [
-                  // Profile pictures and round information at the top
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Receiver's profile picture and points
-                      StreamBuilder<int>(
-                        stream: _receiverPointsStream,
-                        builder: (context, snapshot) {
-                          return _buildFloatingActionButton(
-                              snapshot.data ?? 0, true);
-                        },
-                      ),
-                      const SizedBox(
-                        width: 30,
-                      ),
-                      const Column(
-                        children: [
-                          Text(
-                            "ROUND 1",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: Color(0xFF445069),
+                child: Column(
+                  children: [
+                    // Profile pictures and round information at the top
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Receiver's profile picture and points
+                        StreamBuilder<int>(
+                          stream: _receiverPointsStream,
+                          builder: (context, snapshot) {
+                            return _buildFloatingActionButton(
+                                snapshot.data ?? 0, true);
+                          },
+                        ),
+                        const SizedBox(
+                          width: 30,
+                        ),
+                        const Column(
+                          children: [
+                            Text(
+                              "ROUND 1",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: Color(0xFF445069),
+                              ),
                             ),
-                          ),
-                          Text(
-                            "00:28",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 24,
-                              color: Color(0xFF445069),
+                            Text(
+                              "00:28",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 24,
+                                color: Color(0xFF445069),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(
-                        width: 30,
-                      ),
-                      // Sender's profile picture and points
-                      StreamBuilder<int>(
-                        stream: _senderPointsStream,
-                        builder: (context, snapshot) {
-                          return _buildFloatingActionButton(
-                              snapshot.data ?? 0, false);
-                        },
-                      ),
-                    ],
-                  ),
-                  // Chat messages displayed in a scrollable list
-                  Expanded(
-                      child: _buildChatBubbleContent(_documentID, _senderName)),
-                  // Heart and Reject action buttons
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ActionButton(
-                        heart: true,
-                        onPressed: _handleHeart,
-                      ),
-                      const SizedBox(
-                        width: 100,
-                      ),
-                      ActionButton(
-                        heart: false,
-                        onPressed: _handleReject,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  // Chat input field and send button
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _messageController,
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: const Color(0xFFFFFFFF),
-                            hintText: "Start typing",
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(25),
+                          ],
+                        ),
+                        const SizedBox(
+                          width: 30,
+                        ),
+                        // Sender's profile picture and points
+                        StreamBuilder<int>(
+                          stream: _senderPointsStream,
+                          builder: (context, snapshot) {
+                            return _buildFloatingActionButton(
+                                snapshot.data ?? 0, false);
+                          },
+                        ),
+                      ],
+                    ),
+                    // Chat messages displayed in a scrollable list
+                    Expanded(
+                        child:
+                            _buildChatBubbleContent(_documentID, _senderName)),
+                    // Heart and Reject action buttons
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ActionButton(
+                          heart: true,
+                          onPressed: _handleHeart,
+                        ),
+                        const SizedBox(
+                          width: 100,
+                        ),
+                        ActionButton(
+                          heart: false,
+                          onPressed: _handleReject,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    // Chat input field and send button
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _messageController,
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: const Color(0xFFFFFFFF),
+                              hintText: "Start typing",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(25),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.send),
-                        color: const Color(0xFF756AB6),
-                        onPressed: _handleSend,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          }
-        },
+                        IconButton(
+                          icon: const Icon(Icons.send),
+                          color: const Color(0xFF756AB6),
+                          onPressed: _handleSend,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }
+          },
+        ),
       ),
     );
   }
