@@ -131,17 +131,7 @@ class _ChatScreenState extends State<ChatScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => WaitingRoomScreen(
-          roundNumber: 3,
-          playerIDs: [
-            {'playerID': widget.senderID},
-            {'playerID': widget.receiverID},
-            {'playerID': widget.senderID},
-            // ... other player data
-          ],
-          roomID: widget.roomID,
-        ),
-      ),
+          builder: (context) => LeaderboardScreen(roomID: widget.roomID)),
     );
   }
 
@@ -234,7 +224,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           stream: _receiverPointsStream,
                           builder: (context, snapshot) {
                             return _buildFloatingActionButton(
-                                snapshot.data ?? 0, true);
+                                snapshot.data ?? 0, true, "leftbtn");
                           },
                         ),
                         const SizedBox(
@@ -268,7 +258,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           stream: _senderPointsStream,
                           builder: (context, snapshot) {
                             return _buildFloatingActionButton(
-                                snapshot.data ?? 0, false);
+                                snapshot.data ?? 0, false, "rightbtn");
                           },
                         ),
                       ],
@@ -329,7 +319,8 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   //return floating button widget with profile pictures for sender and receiver
-  Widget _buildFloatingActionButton(int points, bool isReceiver) {
+  Widget _buildFloatingActionButton(
+      int points, bool isReceiver, String heroTag) {
     return Stack(
       alignment: isReceiver ? Alignment.centerLeft : Alignment.centerRight,
       children: [
@@ -340,6 +331,7 @@ class _ChatScreenState extends State<ChatScreen> {
           left: isReceiver ? 0 : null,
           right: isReceiver ? null : 0,
           child: FloatingActionButton(
+            heroTag: "$heroTag",
             mini: true,
             backgroundColor: Colors.red,
             onPressed: () {}, // No action on press

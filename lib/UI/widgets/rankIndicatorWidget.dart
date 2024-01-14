@@ -8,9 +8,9 @@ class RankIndicatorWidget extends StatelessWidget {
   // name is the player's name to be displayed.
   final String playerID;
   // hearts is the count of hearts (positive score) a player has earned.
-  final String points;
+  final int points;
   // heartBreaks is the count of heartbreaks (negative score) a player has received.
-  final String rejects;
+  final int rejects;
 
   const RankIndicatorWidget({
     Key? key,
@@ -22,7 +22,7 @@ class RankIndicatorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(8),
       // This container holds the player's profile picture and score indicators.
       child: Row(
         // Using a Row widget to layout the profile picture and score side by side.

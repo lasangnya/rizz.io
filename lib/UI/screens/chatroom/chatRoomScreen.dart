@@ -193,15 +193,26 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     color: const Color(0xFF756AB6),
                     textColor: Colors.white,
                     onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
+                      if (selectedPlayers.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content:
+                                Text('Select at least 1 player to proceed'),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
                             builder: (context) => ChatScreen(
-                                  roomID: widget.roomID,
-                                  senderID: widget.playerID,
-                                  receiverID: widget.playerID,
-                                )),
-                      );
+                              roomID: widget.roomID,
+                              senderID: widget.playerID,
+                              receiverID: selectedPlayers.first,
+                            ),
+                          ),
+                        );
+                      }
                     },
                   ),
                   const SizedBox(height: 120),
@@ -209,8 +220,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               ),
             ),
             Positioned(
-              left: 30,
-              right: 30,
+              left: 65,
+              right: 65,
               bottom: 20,
               child: RoomCodeWidget(roomID: widget.roomID),
             ),

@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/UI/screens/chat/chatScreen.dart';
 import 'package:rizz/UI/screens/chatroom/chatRoomScreen.dart';
+import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
 import 'package:rizz/UI/screens/start/lobbyScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/db/firebase_options.dart';

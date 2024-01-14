@@ -28,8 +28,6 @@ class RoomCodeWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 100,
-      height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: const Color(0xFF756AB6),
@@ -64,15 +62,23 @@ class RoomCodeWidget extends StatelessWidget {
             ),
             const VerticalDivider(color: Colors.white54),
             // IconButton for copying the room code
-            IconButton(
-              icon: Image.asset('lib/assets/images/copy.png'),
-              onPressed: () => _copyToClipboard(context),
+            SizedBox(
+              height: 50,
+              width: 50,
+              child: IconButton(
+                icon: Image.asset('lib/assets/images/copy.png'),
+                onPressed: () => _copyToClipboard(context),
+              ),
             ),
             const VerticalDivider(color: Colors.white54),
             // IconButton for sharing the room code
-            IconButton(
-              icon: Image.asset('lib/assets/images/share.png'),
-              onPressed: _shareRoomCode,
+            SizedBox(
+              height: 50,
+              width: 50,
+              child: IconButton(
+                icon: Image.asset('lib/assets/images/share.png'),
+                onPressed: _shareRoomCode,
+              ),
             ),
           ],
         ),

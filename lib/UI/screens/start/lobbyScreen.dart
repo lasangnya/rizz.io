@@ -252,8 +252,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       ),
                     ),
                     Positioned(
-                      left: 30,
-                      right: 30,
+                      left: 65,
+                      right: 65,
                       bottom: 20,
                       child: RoomCodeWidget(roomID: widget.roomID),
                     ),

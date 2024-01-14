@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 /// ScoreIndicator is a widget used to display the score of players in terms of hearts and heartbreaks.
 class ScoreIndicator extends StatelessWidget {
   // hearts represents the number of positive scores or points.
-  final String hearts;
+  final int hearts;
   // heartBreaks represents the number of negative scores or points.
-  final String heartBreaks;
+  final int heartBreaks;
 
   const ScoreIndicator({
     Key? key,

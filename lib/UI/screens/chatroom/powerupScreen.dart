@@ -146,8 +146,8 @@ class _PowerupScreenState extends State<PowerupScreen> {
               ),
             ),
             Positioned(
-              left: 30,
-              right: 30,
+              left: 65,
+              right: 65,
               bottom: 20, // Position of RoomCodeWidget
               child: RoomCodeWidget(
                 roomID: widget.roomID, // Actual room code to be used

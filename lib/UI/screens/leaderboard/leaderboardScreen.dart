@@ -107,7 +107,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         body: Stack(
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
@@ -116,7 +116,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ),
               ),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  const SizedBox(height: 25),
                   const Text(
                     'LEADERBOARD',
                     textAlign: TextAlign.center,
@@ -126,8 +129,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       color: Color(0xFF445069),
                     ),
                   ),
-                  const SizedBox(height: 80),
-                  // List of players displayed in a scrollable view
+                  const SizedBox(height: 20),
                   Expanded(
                     child: StreamBuilder<List<Map<String, dynamic>>>(
                       stream: sortedPlayerScoresStream,
@@ -140,7 +142,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           return const Text('No players found');
                         }
 
-                        // The player data is already sorted by 'points'
                         List<Map<String, dynamic>> sortedPlayerScores =
                             snapshot.data!;
 
@@ -148,36 +149,29 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           itemCount: sortedPlayerScores.length,
                           itemBuilder: (context, index) {
                             final playerData = sortedPlayerScores[index];
-                            return RankIndicatorWidget(
-                              playerID: playerData['id'],
-                              points: playerData['points'] ??
-                                  '0', // passing points to the rank indicator
-                              rejects: playerData['rejects'] ??
-                                  '0', // pass points used for rejection here
+                            return SizedBox(
+                              height: 130,
+                              width: 100,
+                              child: RankIndicatorWidget(
+                                playerID: playerData['id'],
+                                points: playerData['points'] ?? 0,
+                                rejects: playerData['rejects'] ?? 0,
+                              ),
                             );
                           },
                         );
                       },
                     ),
                   ),
-                  // Button to navigate to the next screen
-                  buttonTemplate(
-                    text: 'Next',
-                    color: const Color(0xFF756AB6),
-                    textColor: Colors.white,
-                    onPressed: () {
-                      // TODO: Handle next button press
-                    },
-                  ),
-                  const SizedBox(height: 30),
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: RoomCodeWidget(
-                      roomID: widget.roomID,
-                    ),
-                  ),
+                  // ... other widgets ...
                 ],
               ),
+            ),
+            Positioned(
+              left: 65,
+              right: 65,
+              bottom: 20,
+              child: RoomCodeWidget(roomID: widget.roomID),
             ),
           ],
         ),
