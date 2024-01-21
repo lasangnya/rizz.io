@@ -11,13 +11,11 @@ import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
 class ChatRoomScreen extends StatefulWidget {
   final String roomID;
   final String playerID;
-  final int roundNumber;
 
   const ChatRoomScreen({
     Key? key,
     required this.playerID,
     required this.roomID,
-    required this.roundNumber,
   }) : super(key: key);
 
   @override
@@ -30,6 +28,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   late String _documentID;
   late List<String> _playerIDs;
   late List<String> _playerNames;
+  int roundNumber = 1;
 
   DateTime? lastPressed;
 
@@ -68,6 +67,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             });
           });
         });
+      });
+    });
+
+    getRoundNumberFromRoom('rooms', 'id', widget.roomID, 'roundNumber')
+        .then((fetchedRoundNumber) {
+      setState(() {
+        roundNumber = fetchedRoundNumber;
       });
     });
   }
@@ -133,10 +139,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   const SizedBox(height: 20),
                   profilePictureName(playerID: widget.playerID),
                   const SizedBox(height: 20),
-                  const Text(
-                    "ROUND",
+                  Text(
+                    "ROUND $roundNumber",
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 16.0,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF445069),
@@ -144,7 +150,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    "Please select a player to start the game",
+                    "Please select a player to start the round",
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 12.0,
@@ -307,5 +313,21 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               id != widget.playerID) //exclude the current player from the list
           .toList();
     });
+  }
+
+  // Future function to retrieve the round number -- useful to implement powerups
+  Future<int> getRoundNumberFromRoom(
+      String ref, String field, String value, String documentField) async {
+    var roomQuerySnapshot = await FirebaseFirestore.instance
+        .collection(ref)
+        .where(field, isEqualTo: value)
+        .limit(1)
+        .get();
+
+    if (roomQuerySnapshot.docs.isNotEmpty) {
+      return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
+    } else {
+      throw Exception('Room not found');
+    }
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
@@ -7,8 +9,11 @@ import 'package:rizz/UI/widgets/ActionButton.dart';
 import 'package:rizz/UI/widgets/ChatBubble.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rizz/screens/timer.dart';
 
 /// ChatScreen is a widget for displaying and managing chat interactions in the game.
+/// Sender is the owner of device
+/// sender is to the right side of the screen
 
 class ChatScreen extends StatefulWidget {
   final String roomID; // Identifier for the chat room
@@ -29,6 +34,7 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  Timer? _timer;
 
   late Future<DocumentSnapshot<Map<String, dynamic>>> _futureDocumentSnapshot;
   late String _documentID;
@@ -42,6 +48,10 @@ class _ChatScreenState extends State<ChatScreen> {
   late int _receiverPoints;
   late Stream<int> _senderPointsStream;
   late Stream<int> _receiverPointsStream;
+  late int roundNumber = 0;
+  late int senderPowerupID = 0;
+  late int receiverPowerupID = 0;
+  int remainingTime = 30; // Initial countdown time in seconds
 
   DateTime? lastPressed;
 
@@ -85,6 +95,7 @@ class _ChatScreenState extends State<ChatScreen> {
         _senderName = value;
       });
     });
+
     _futureSenderPoints.then((value) {
       setState(() {
         _senderPoints = value;
@@ -108,6 +119,39 @@ class _ChatScreenState extends State<ChatScreen> {
         }
       });
     });
+
+    //get the round number from the room
+    getRoomData('rooms', 'id', widget.roomID, 'roundNumber')
+        .then((fetchedRoundNumber) {
+      setState(() {
+        roundNumber = fetchedRoundNumber;
+      });
+    });
+
+    //get the countdown counter from the room
+    getRoomData('rooms', 'id', widget.roomID, 'countdown')
+        .then((fetchedCountdown) {
+      setState(() {
+        remainingTime = fetchedCountdown;
+      });
+    });
+
+    //fetch the powerupID of the sender
+    getPowerupIDfromPlayer('players', 'id', widget.senderID, 'powerup')
+        .then((fetchedPowerupID) {
+        senderPowerupID = fetchedPowerupID;
+    });
+
+    //fetch the powerupID of the receiver
+    getPowerupIDfromPlayer('players', 'id', widget.receiverID, 'powerup')
+        .then((fetchedPowerupID) {
+        receiverPowerupID = fetchedPowerupID;
+    });
+
+    //check for reckless lover powerup
+    if (senderPowerupID == 2) {
+      checkAndHandleRecklessLover('player', 'id', widget.receiverID, 'points');
+    }
   }
 
   /// Handles the action when the 'Heart' button is pressed
@@ -127,6 +171,12 @@ class _ChatScreenState extends State<ChatScreen> {
 
   /// Handles the action when the 'Reject' button is pressed
   void _handleReject() {
+    if (receiverPowerupID == 1) {
+      checkAndHandlePsychic('players', 'id', widget.senderID, 'points');
+    }
+    //Increment reject points in the databse
+    handleRejectPoints('players', 'id', widget.receiverID, 'rejects');
+
     // // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
     Navigator.push(
       context,
@@ -140,15 +190,20 @@ class _ChatScreenState extends State<ChatScreen> {
     final String messageText = _messageController.text;
 
     if (messageText.isNotEmpty) {
-      setState(() {
-        // Add a new message to the chat
-        sendMessage(_documentID, _senderName, _receiverName, widget.roomID,
-            widget.senderID, widget.receiverID, messageText, 1);
-        _messageController.clear(); // Clear the input field after sending
-      });
+      // Add a new message to the chat
+      sendMessage(_documentID, _senderName, _receiverName, widget.roomID,
+          widget.senderID, widget.receiverID, messageText, 1);
+      _messageController.clear(); // Clear the input field after sending
 
       _scrollToBottom(); // Automatically scroll to the newest message
     }
+  }
+
+  //to avoid memory leak
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -230,23 +285,27 @@ class _ChatScreenState extends State<ChatScreen> {
                         const SizedBox(
                           width: 30,
                         ),
-                        const Column(
+                        Column(
                           children: [
                             Text(
-                              "ROUND 1",
-                              style: TextStyle(
+                              "ROUND $roundNumber",
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                                 color: Color(0xFF445069),
                               ),
                             ),
-                            Text(
-                              "00:28",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 24,
-                                color: Color(0xFF445069),
-                              ),
+                            CountdownTimer(
+                              initialTime: remainingTime,
+                              onTimerComplete: () {
+                                // Handle timer completion
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => LeaderboardScreen(
+                                          roomID: widget.roomID)),
+                                );
+                              },
                             ),
                           ],
                         ),
@@ -538,5 +597,139 @@ class _ChatScreenState extends State<ChatScreen> {
       }
       return 0;
     });
+  }
+
+  // Future function to retrieve the round number -- useful to implement powerups
+  //also used to retrieve countdown
+  Future<int> getRoomData(
+      String ref, String field, String value, String documentField) async {
+    var roomQuerySnapshot = await FirebaseFirestore.instance
+        .collection(ref)
+        .where(field, isEqualTo: value)
+        .limit(1)
+        .get();
+
+    if (roomQuerySnapshot.docs.isNotEmpty) {
+      return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
+    } else {
+      throw Exception('Room not found');
+    }
+  }
+
+  Future<int> getPowerupIDfromPlayer(
+      String ref, String field, String value, String documentField) async {
+    var roomQuerySnapshot = await FirebaseFirestore.instance
+        .collection(ref)
+        .where(field, isEqualTo: value)
+        .limit(1)
+        .get();
+
+    if (roomQuerySnapshot.docs.isNotEmpty) {
+      return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
+    } else {
+      throw Exception('Player not found');
+    }
+  }
+
+  void handleRejectPoints(
+      String ref, String field, String value, String documentField) async {
+    CollectionReference<Map<String, dynamic>> collectionRef =
+        FirebaseFirestore.instance.collection(ref);
+    QuerySnapshot<Map<String, dynamic>> querySnapshot =
+        await collectionRef.where(field, isEqualTo: value).get();
+    if (querySnapshot.docs.isNotEmpty) {
+      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+          querySnapshot.docs.first;
+      int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
+      int newPoints = currentPoints + 1;
+      await documentSnapshot.reference.update({
+        documentField: newPoints,
+      });
+    } else {
+      // Handle the case where no documents match the query
+      print('No documents found for the specified query.');
+    }
+  }
+
+//check the requirements of Psychic powerup and update points
+  void checkAndHandlePsychic(
+      String ref, String field, String value, String documentField) async {
+    //TODO// Check if the receiver is in sender's selected list.
+    //if so to the below
+
+    CollectionReference<Map<String, dynamic>> collectionRef =
+        FirebaseFirestore.instance.collection(ref);
+    QuerySnapshot<Map<String, dynamic>> querySnapshot =
+        await collectionRef.where(field, isEqualTo: value).get();
+    if (querySnapshot.docs.isNotEmpty) {
+      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+          querySnapshot.docs.first;
+      int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
+      int newPoints = currentPoints - 1;
+      await documentSnapshot.reference.update({
+        documentField: newPoints,
+      });
+    } else {
+      // Handle the case where no documents match the query
+      print('No documents found for the specified query.');
+    }
+  }
+
+  //validate reckless lover and do the necessary
+  void checkAndHandleRecklessLover(
+      String ref, String field, String value, String documentField) async {
+    //TODO// Check if sender and receiver in the second round
+    //if so to the below
+
+    increasePlayerPointsForRecklessLover(
+        'players', 'id', widget.senderID, 'points'); //increase points
+    CollectionReference<Map<String, dynamic>> collectionRef =
+        FirebaseFirestore.instance.collection(ref);
+    QuerySnapshot<Map<String, dynamic>> querySnapshot =
+        await collectionRef.where(field, isEqualTo: value).get();
+    if (querySnapshot.docs.isNotEmpty) {
+      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+          querySnapshot.docs.first;
+      int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
+      int newPoints = currentPoints - 2;
+      await documentSnapshot.reference.update({
+        documentField: newPoints,
+      });
+    } else {
+      // Handle the case where no documents match the query
+      print('No documents found for the specified query.');
+    }
+  }
+
+  // Function to increase player points from Firestore.
+  Future<void> increasePlayerPointsForRecklessLover(
+      String ref, String field, String value, String documentField) async {
+    CollectionReference<Map<String, dynamic>> collectionRef =
+        FirebaseFirestore.instance.collection(ref);
+
+    // Create a query to retrieve documents where the specified field matches the value
+    QuerySnapshot<Map<String, dynamic>> querySnapshot =
+        await collectionRef.where(field, isEqualTo: value).get();
+
+    // Check if any documents match the query
+    if (querySnapshot.docs.isNotEmpty) {
+      // Retrieve the first document from the result
+      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+          querySnapshot.docs.first;
+
+      // Get the current points
+      int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
+
+      // Update the points by incrementing it by 1
+      int newPoints = currentPoints + 2;
+
+      // Update the document directly
+      await documentSnapshot.reference.update({
+        documentField: newPoints,
+      });
+    } else {
+      // Handle the case where no documents match the query
+      print('No documents found for the specified query.');
+    }
   }
 }

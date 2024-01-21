@@ -1,61 +1,61 @@
-
+import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:circular_countdown_timer/circular_countdown_timer.dart';
 
-class timer extends StatefulWidget {
-  final int duration;
+class CountdownTimer extends StatefulWidget {
+  final int initialTime;
+  final Function onTimerComplete;
 
-  const timer({
+  const CountdownTimer({
     Key? key,
-    required this.duration,
+    required this.initialTime,
+    required this.onTimerComplete,
   }) : super(key: key);
 
   @override
-  _timerState createState() => _timerState();
+  _CountdownTimerState createState() => _CountdownTimerState();
 }
 
-class _timerState extends State<timer> {
-  final CountDownController _controller = CountDownController();
+class _CountdownTimerState extends State<CountdownTimer> {
+  late int remainingTime;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    remainingTime = widget.initialTime;
+    startTimer();
+  }
+
+  void startTimer() {
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      if (remainingTime > 0) {
+        setState(() {
+          remainingTime--;
+        });
+      } else {
+        _timer?.cancel();
+        widget.onTimerComplete();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('timer'),
-      ),
-      body: Center(
-        child: CircularCountDownTimer(
-          duration: widget.duration, // Accessing the duration using widget.
-          initialDuration: 0,
-          controller: _controller,
-          width: 75,
-          height: 75,
-          ringColor: Colors.grey[300]!,
-          fillColor: Colors.purpleAccent[100]!,
-          backgroundColor: Colors.purple[500],
-          strokeWidth: 20.0,
-          strokeCap: StrokeCap.round,
-          textStyle: const TextStyle(
-            fontSize: 33.0,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-          textFormat: CountdownTextFormat.S,
-          isReverse: true,
-          isReverseAnimation: true,
-          isTimerTextShown: true,
-          autoStart: true,
-          onStart: () {
-            debugPrint('Countdown Started');
-          },
-          onComplete: () {
-            debugPrint('Countdown Ended');
-          },
-          onChange: (String timeStamp) {
-            debugPrint('Countdown Changed $timeStamp');
-          },
-        ),
+    final minutes = remainingTime ~/ 60;
+    final seconds = remainingTime % 60;
+    return Text(
+      '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
+      style: const TextStyle(
+        fontWeight: FontWeight.bold,
+        fontSize: 24,
+        color: Color(0xFF445069),
       ),
     );
   }

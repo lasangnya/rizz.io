@@ -40,7 +40,11 @@ class MyApp extends StatelessWidget {
           //child: LobbyScreen(playerID: 'Las4290', roomID: 'VT29'),
           //chatSelection(roomId: 'VT29', mainId: '7234', playersIds: ['1064', '2488', '7475', '7234', '4834']),
           //child: ChatRoomScreen(roomID: 'VT29', playerID: 'Las4290', roundNumber: 1),
-          //child: ChatScreen( roomID: '1BO6', senderID: 'TestTest7104',  receiverID: 'TestTest7104',),
+          //child: ChatScreen(
+          //roomID: 'IZER',
+          //senderID: 'Lad9129',
+          //receiverID: 'ujuj6661',
+          //),
         ),
       ),
     );

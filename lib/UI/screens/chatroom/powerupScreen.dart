@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/chatroom/chatRoomScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
+import 'package:rizz/db/playerDataManager.dart';
+import 'package:rizz/db/powerups.dart';
 
 /// PowerupScreen displays the power-up options and starts a countdown for chatting.
 class PowerupScreen extends StatefulWidget {
@@ -24,9 +27,14 @@ class _PowerupScreenState extends State<PowerupScreen> {
   late Timer _timer; // Timer for countdown
   DateTime? lastPressed;
 
+  late Powerup powerup;
+
+  bool isLoading = true;
+
   @override
   void initState() {
     super.initState();
+    initPowerup();
     startCountdown(); // Initialize countdown on state creation
   }
 
@@ -44,6 +52,16 @@ class _PowerupScreenState extends State<PowerupScreen> {
     });
   }
 
+  void initPowerup() async {
+    var playerData = await PlayerDataManager.fetchPlayerData(widget.playerID);
+    int powerupID = playerData['powerup'];
+    checkPowerup(powerupID);
+    setState(() {
+      powerup = Powerup(powerupID);
+      isLoading = false;
+    });
+  }
+
   void navigateToChatScreen() {
     // Function to navigate to the ChatScreen
     Navigator.pushReplacement(
@@ -52,7 +70,6 @@ class _PowerupScreenState extends State<PowerupScreen> {
         builder: (context) => ChatRoomScreen(
           playerID: widget.playerID,
           roomID: widget.roomID,
-          roundNumber: 1, //TEMPORARY
         ),
       ),
     );
@@ -66,6 +83,14 @@ class _PowerupScreenState extends State<PowerupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Scaffold(
+        body: Center(
+          child:
+              CircularProgressIndicator(), // Show a loading spinner while data is loading
+        ),
+      );
+    }
     return WillPopScope(
       //WillPopScope monitors the back button.
       onWillPop: () async {
@@ -115,18 +140,18 @@ class _PowerupScreenState extends State<PowerupScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 150),
-                  const Text(
-                    'Petty Lover', // Power-up title
-                    style: TextStyle(
+                  Text(
+                    powerup.getTitle(), // Power-up title
+                    style: const TextStyle(
                       color: Color(0xFF756AB6),
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'On the last round you can swap love points with the date that rejected you the most', // Power-up description
-                    style: TextStyle(
+                  Text(
+                    powerup.getDescription(), // Power-up description
+                    style: const TextStyle(
                       color: Color(0xFFE0AED0),
                       fontSize: 28,
                     ),
@@ -157,5 +182,46 @@ class _PowerupScreenState extends State<PowerupScreen> {
         ),
       ),
     );
+  }
+
+  void checkPowerup(int powerupID) {
+    switch (powerupID) {
+      case 1:
+        handlePsychic('players', 'id', widget.playerID, 'points');
+
+      case 2:
+        break;
+    }
+  }
+
+  void handlePsychic(
+      String ref, String field, String value, String documentField) async {
+    CollectionReference<Map<String, dynamic>> collectionRef =
+        FirebaseFirestore.instance.collection(ref);
+
+    // Create a query to retrieve documents where the specified field matches the value
+    QuerySnapshot<Map<String, dynamic>> querySnapshot =
+        await collectionRef.where(field, isEqualTo: value).get();
+
+    // Check if any documents match the query
+    if (querySnapshot.docs.isNotEmpty) {
+      // Retrieve the first document from the result
+      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+          querySnapshot.docs.first;
+
+      // Get the current points
+      int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
+
+      // Update the points by incrementing it by 1
+      int newPoints = currentPoints + 1;
+
+      // Update the document directly
+      await documentSnapshot.reference.update({
+        documentField: newPoints,
+      });
+    } else {
+      // Handle the case where no documents match the query
+      print('No documents found for the specified query.');
+    }
   }
 }
