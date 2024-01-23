@@ -20,29 +20,40 @@ class PlayerGridItem extends StatefulWidget {
 }
 
 class _PlayerGridItemState extends State<PlayerGridItem> {
+  Map<String, dynamic>? playerData; // State variable to store player data
+
+  @override
+  void initState() {
+    super.initState();
+    fetchPlayerData(); // Fetch data on widget initialization
+  }
+
+  void fetchPlayerData() async {
+    var data = await PlayerDataManager.fetchPlayerData(widget.playerID);
+    if (mounted) {
+      setState(() => playerData = data); // Update state with fetched data
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: widget.onTap,
       child: Opacity(
-          opacity: widget.isSelected ? 0.7 : 1, // Darken if selected
-          child: Stack(alignment: Alignment.center, children: [
+        opacity: widget.isSelected ? 0.7 : 1, // Darken if selected
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
             profilePictureName(playerID: widget.playerID),
             Positioned(
-                left: 15,
-                child: FutureBuilder<Map<String, dynamic>>(
-                    future: PlayerDataManager.fetchPlayerData(widget.playerID),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.done &&
-                          snapshot.hasData) {
-                        final points =
-                            snapshot.data?['points'].toString() ?? '-';
-                        return buildPointsContainer(points);
-                      } else {
-                        return buildPointsContainer('-');
-                      }
-                    }))
-          ])),
+              left: 15,
+              child: buildPointsContainer(
+                playerData?['points'].toString() ?? '-',
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

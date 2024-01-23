@@ -9,6 +9,7 @@ import 'package:rizz/UI/widgets/ActionButton.dart';
 import 'package:rizz/UI/widgets/ChatBubble.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rizz/db/checkSelections.dart';
 import 'package:rizz/screens/timer.dart';
 
 /// ChatScreen is a widget for displaying and managing chat interactions in the game.
@@ -139,13 +140,13 @@ class _ChatScreenState extends State<ChatScreen> {
     //fetch the powerupID of the sender
     getPowerupIDfromPlayer('players', 'id', widget.senderID, 'powerup')
         .then((fetchedPowerupID) {
-        senderPowerupID = fetchedPowerupID;
+      senderPowerupID = fetchedPowerupID;
     });
 
     //fetch the powerupID of the receiver
     getPowerupIDfromPlayer('players', 'id', widget.receiverID, 'powerup')
         .then((fetchedPowerupID) {
-        receiverPowerupID = fetchedPowerupID;
+      receiverPowerupID = fetchedPowerupID;
     });
 
     //check for reckless lover powerup
@@ -251,7 +252,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ]),
           builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return Center(child: buildLoadingIndicator());
             } else if (snapshot.hasError) {
               return Text('Error: ${snapshot.error}');
             } else {
@@ -278,8 +279,8 @@ class _ChatScreenState extends State<ChatScreen> {
                         StreamBuilder<int>(
                           stream: _receiverPointsStream,
                           builder: (context, snapshot) {
-                            return _buildFloatingActionButton(
-                                snapshot.data ?? 0, true, "leftbtn");
+                            return buildPointsContainer(
+                                snapshot.data ?? 0, true);
                           },
                         ),
                         const SizedBox(
@@ -316,8 +317,8 @@ class _ChatScreenState extends State<ChatScreen> {
                         StreamBuilder<int>(
                           stream: _senderPointsStream,
                           builder: (context, snapshot) {
-                            return _buildFloatingActionButton(
-                                snapshot.data ?? 0, false, "rightbtn");
+                            return buildPointsContainer(
+                                snapshot.data ?? 0, false);
                           },
                         ),
                       ],
@@ -378,8 +379,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   //return floating button widget with profile pictures for sender and receiver
-  Widget _buildFloatingActionButton(
-      int points, bool isReceiver, String heroTag) {
+  Widget buildPointsContainer(int points, bool isReceiver) {
     return Stack(
       alignment: isReceiver ? Alignment.centerLeft : Alignment.centerRight,
       children: [
@@ -389,14 +389,18 @@ class _ChatScreenState extends State<ChatScreen> {
         Positioned(
           left: isReceiver ? 0 : null,
           right: isReceiver ? null : 0,
-          child: FloatingActionButton(
-            heroTag: "$heroTag",
-            mini: true,
-            backgroundColor: Colors.red,
-            onPressed: () {}, // No action on press
-            child: Text(
-              '$points',
-              style: const TextStyle(color: Colors.white),
+          child: Container(
+            width: 40, // Adjust the size as needed
+            height: 40, // Adjust the size as needed
+            decoration: const BoxDecoration(
+              color: Colors.red,
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text(
+                '$points',
+                style: const TextStyle(color: Colors.white),
+              ),
             ),
           ),
         ),
@@ -413,7 +417,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (snapshot.hasError) return Text('Error: ${snapshot.error}');
         switch (snapshot.connectionState) {
           case ConnectionState.waiting:
-            return const Center(child: CircularProgressIndicator());
+            return Center(child: buildLoadingIndicator());
           default:
             return ListView(
               controller: _scrollController,
@@ -651,27 +655,57 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+//loading animation
+  Widget buildLoadingIndicator() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          LinearProgressIndicator(
+            backgroundColor: Colors.grey[300],
+            valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            "Loaiding...",
+            style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+          ),
+        ],
+      ),
+    );
+  }
+
+////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////===powerup related
 //check the requirements of Psychic powerup and update points
   void checkAndHandlePsychic(
       String ref, String field, String value, String documentField) async {
     //TODO// Check if the receiver is in sender's selected list.
+    bool isSenderInROunds = await CheckSelections().isSenderInRounds(
+        roomID: widget.roomID,
+        selectioOwner: widget.senderID,
+        checkID: widget.receiverID,
+        rounds: [1]);
     //if so to the below
-
-    CollectionReference<Map<String, dynamic>> collectionRef =
-        FirebaseFirestore.instance.collection(ref);
-    QuerySnapshot<Map<String, dynamic>> querySnapshot =
-        await collectionRef.where(field, isEqualTo: value).get();
-    if (querySnapshot.docs.isNotEmpty) {
-      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
-          querySnapshot.docs.first;
-      int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
-      int newPoints = currentPoints - 1;
-      await documentSnapshot.reference.update({
-        documentField: newPoints,
-      });
+    if (isSenderInROunds) {
+      CollectionReference<Map<String, dynamic>> collectionRef =
+          FirebaseFirestore.instance.collection(ref);
+      QuerySnapshot<Map<String, dynamic>> querySnapshot =
+          await collectionRef.where(field, isEqualTo: value).get();
+      if (querySnapshot.docs.isNotEmpty) {
+        DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+            querySnapshot.docs.first;
+        int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
+        int newPoints = currentPoints - 1;
+        await documentSnapshot.reference.update({
+          documentField: newPoints,
+        });
+      } else {
+        // Handle the case where no documents match the query
+        print('No documents found for the specified query.');
+      }
     } else {
-      // Handle the case where no documents match the query
-      print('No documents found for the specified query.');
+      print('Sender not eligible for points');
     }
   }
 
@@ -680,24 +714,35 @@ class _ChatScreenState extends State<ChatScreen> {
       String ref, String field, String value, String documentField) async {
     //TODO// Check if sender and receiver in the second round
     //if so to the below
+    bool isSenderInROunds = await CheckSelections().isSenderInRounds(
+        roomID: widget.roomID,
+        selectioOwner: widget.receiverID,
+        checkID: widget.senderID,
+        rounds: [1, 2]);
 
-    increasePlayerPointsForRecklessLover(
-        'players', 'id', widget.senderID, 'points'); //increase points
-    CollectionReference<Map<String, dynamic>> collectionRef =
-        FirebaseFirestore.instance.collection(ref);
-    QuerySnapshot<Map<String, dynamic>> querySnapshot =
-        await collectionRef.where(field, isEqualTo: value).get();
-    if (querySnapshot.docs.isNotEmpty) {
-      DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
-          querySnapshot.docs.first;
-      int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
-      int newPoints = currentPoints - 2;
-      await documentSnapshot.reference.update({
-        documentField: newPoints,
-      });
+    if (isSenderInROunds) {
+      increasePlayerPointsForRecklessLover(
+          'players', 'id', widget.senderID, 'points'); //increase points
+
+      //decrease points for receiver
+      CollectionReference<Map<String, dynamic>> collectionRef =
+          FirebaseFirestore.instance.collection(ref);
+      QuerySnapshot<Map<String, dynamic>> querySnapshot =
+          await collectionRef.where(field, isEqualTo: value).get();
+      if (querySnapshot.docs.isNotEmpty) {
+        DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+            querySnapshot.docs.first;
+        int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
+        int newPoints = currentPoints - 2;
+        await documentSnapshot.reference.update({
+          documentField: newPoints,
+        });
+      } else {
+        // Handle the case where no documents match the query
+        print('No documents found for the specified query.');
+      }
     } else {
-      // Handle the case where no documents match the query
-      print('No documents found for the specified query.');
+      print('Sender not eligible for points');
     }
   }
 
@@ -732,4 +777,5 @@ class _ChatScreenState extends State<ChatScreen> {
       print('No documents found for the specified query.');
     }
   }
+  ////////////////////////////////////////////////////////////===powerup related
 }

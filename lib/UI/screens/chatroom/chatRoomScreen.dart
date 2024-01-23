@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -7,6 +9,7 @@ import 'package:rizz/UI/stateful_widgets/playerGridItem.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
+import 'package:rizz/db/addPlayertoRoom.dart';
 
 class ChatRoomScreen extends StatefulWidget {
   final String roomID;
@@ -23,6 +26,9 @@ class ChatRoomScreen extends StatefulWidget {
 }
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
+  final AddSelectionstoRoom _addSelectionstoRoom =
+      AddSelectionstoRoom(); // Instantiate AddPlayertoRoom
+
   List<String> selectedPlayers = [];
 
   late String _documentID;
@@ -31,14 +37,19 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   int roundNumber = 1;
 
   DateTime? lastPressed;
+  late Timer _timer; // Timer for countdown
 
   bool _isLoading = true;
+
+  int countdown = 10; //max seconds for the count down
 
   @override
   void initState() {
     super.initState();
     //we can prevent the whole screen getting refreshed when there is a small change
     _fetchPlayerIDs(); //fetch playerID's when initializing the widget
+
+    startCountdown();
 
     // Initialize your future variables in initState
 
@@ -80,6 +91,20 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   Stream<List<String>>? playerIDsStream;
 
+  void startCountdown() {
+    // Start a periodic timer that decrements the countdown value
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (countdown == 1) {
+        _timer.cancel(); // Cancel timer when countdown reaches 1
+        navigateToChatScreen(); // Navigate to chat screen
+      } else {
+        setState(() {
+          countdown--; // Decrement countdown by one each second
+        });
+      }
+    });
+  }
+
 //adding init funtion to load information at the start,
 
   void _togglePlayerSelection(String playerID) {
@@ -90,6 +115,34 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         selectedPlayers.add(playerID);
       }
     });
+  }
+
+  void navigateToChatScreen() {
+    // Function to navigate to the ChatScreen
+    if (selectedPlayers.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Select at least 1 player to proceed'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      _addSelectionstoRoom.addPlayerSelectionToRoom(
+          roomID: widget.roomID,
+          playerID: widget.playerID,
+          selectedPlayers: selectedPlayers,
+          roundNumber: roundNumber);
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ChatScreen(
+            roomID: widget.roomID,
+            senderID: widget.playerID,
+            receiverID: selectedPlayers.first,
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -194,7 +247,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       },
                     ),
                   ),
-                  buttonTemplate(
+                  Center(
+                    child: Text(
+                      'You have $countdown more second(s) to select players you want to chat with', // Countdown display
+                      style: const TextStyle(
+                        color: Color(0xFF445069),
+                        fontSize: 12.0,
+                      ),
+                    ),
+                  ),
+                  /* buttonTemplate(
                     text: 'Next',
                     color: const Color(0xFF756AB6),
                     textColor: Colors.white,
@@ -220,7 +282,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         );
                       }
                     },
-                  ),
+                  ),*/
                   const SizedBox(height: 120),
                 ],
               ),

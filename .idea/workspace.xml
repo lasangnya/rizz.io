@@ -9,17 +9,17 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Initial Commit After Merge">
-      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/UI/widgets/profilePictureNameWidget.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/widgets/profilePictureNameWidget.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chatroom/powerupScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chatroom/powerupScreen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/screens/playerCreate.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/screens/playerCreate.dart" afterDir="false" />
+    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="*2 popwerups implemented (50%)&#10;*Timer implemented in the chatScreen.dart&#10;*Initiated round numbering&#10;*Issue fixes in chat Scrolling in chatScreen.dart">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ExportToHTMLSettings">
+    <option name="printScope" value="1" />
+    <option name="OUTPUT_DIRECTORY" value="$PROJECT_DIR$/../../../Backup/02" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -54,7 +54,7 @@
     &quot;com.android.tools.idea.devicemanager.tab&quot;: &quot;Physical&quot;,
     &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
     &quot;io.flutter.reload.alreadyRun&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;D:/UNI/Web App Dev/Project/rizz.io&quot;,
+    &quot;last_opened_file_path&quot;: &quot;E:/Course Files_Uni Bremen/Mobile App Development/Backup/02&quot;,
     &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;
   }
 }</component>
@@ -93,7 +93,42 @@
       <option name="project" value="LOCAL" />
       <updated>1704242345032</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="*Added waiting room (Not finished yet)&#10;*Implemented love points in the leaderboardScreen.dart&#10;*chatScreen.dart UI Improvements">
+      <created>1704760273542</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1704760273542</updated>
+    </task>
+    <task id="LOCAL-00004" summary="* Completed lobbyScreen.dart.&#10;* Added real time points indicator in the chatScreen.dart.&#10;* Improved performance by caching player avatarID and name.&#10; - Changes are done in profilePictureNameWidget.dart&#10; - Added a new playerDataManager.dart&#10;* Changed the app navigation to accommodate the lobbyScreen.dart.&#10;&#10;* Small UI improvements.">
+      <created>1704933839237</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1704933839237</updated>
+    </task>
+    <task id="LOCAL-00005" summary="* Completed lobbyScreen.dart.&#10;* Added player points in charRoom">
+      <created>1705255944613</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1705255944613</updated>
+    </task>
+    <task id="LOCAL-00006" summary="* Improved leaderboardScreen.dart&#10;* Improved RoomCodeWidget.dart&#10;* Added Navigation to 'Reject' button for test purposes">
+      <created>1705265416199</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1705265416199</updated>
+    </task>
+    <task id="LOCAL-00007" summary="*2 popwerups implemented (50%)&#10;*Timer implemented in the chatScreen.dart&#10;*Initiated round numbering&#10;*Issue fixes in chat Scrolling in chatScreen.dart">
+      <created>1705796016319</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1705796016319</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -117,6 +152,11 @@
     <MESSAGE value="Initial Commit After Merge" />
     <MESSAGE value="Front end - Back end merge improvements.&#10;&#10;Connected following to the front end&#10;* Player creation&#10;* Room creation&#10;* Fetch player data from a room&#10;&#10;Added following functionalities,&#10;* Check if there is an existing room&#10;* Check whether the room is full" />
     <MESSAGE value="Front end improvements&#10;&#10;*UI more adapted to a mobile screen&#10;*Added exception handling to player profile&#10;*Added back button navigation&#10;&#10;*Improved data processing in chatScreen.dart, waitingRoomScreen.dart and leaderboardScreen.dart" />
-    <option name="LAST_COMMIT_MESSAGE" value="Front end improvements&#10;&#10;*UI more adapted to a mobile screen&#10;*Added exception handling to player profile&#10;*Added back button navigation&#10;&#10;*Improved data processing in chatScreen.dart, waitingRoomScreen.dart and leaderboardScreen.dart" />
+    <MESSAGE value="*Added waiting room (Not finished yet)&#10;*Implemented love points in the leaderboardScreen.dart&#10;*chatScreen.dart UI Improvements" />
+    <MESSAGE value="* Completed lobbyScreen.dart.&#10;* Added real time points indicator in the chatScreen.dart.&#10;* Improved performance by caching player avatarID and name.&#10; - Changes are done in profilePictureNameWidget.dart&#10; - Added a new playerDataManager.dart&#10;* Changed the app navigation to accommodate the lobbyScreen.dart.&#10;&#10;* Small UI improvements." />
+    <MESSAGE value="* Completed lobbyScreen.dart.&#10;* Added player points in charRoom" />
+    <MESSAGE value="* Improved leaderboardScreen.dart&#10;* Improved RoomCodeWidget.dart&#10;* Added Navigation to 'Reject' button for test purposes" />
+    <MESSAGE value="*2 popwerups implemented (50%)&#10;*Timer implemented in the chatScreen.dart&#10;*Initiated round numbering&#10;*Issue fixes in chat Scrolling in chatScreen.dart" />
+    <option name="LAST_COMMIT_MESSAGE" value="*2 popwerups implemented (50%)&#10;*Timer implemented in the chatScreen.dart&#10;*Initiated round numbering&#10;*Issue fixes in chat Scrolling in chatScreen.dart" />
   </component>
 </project>
