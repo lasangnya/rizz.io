@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -7,17 +9,16 @@ import 'package:rizz/UI/stateful_widgets/playerGridItem.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
+import 'package:rizz/db/addPlayertoRoom.dart';
 
 class ChatRoomScreen extends StatefulWidget {
   final String roomID;
   final String playerID;
-  final int roundNumber;
 
   const ChatRoomScreen({
     Key? key,
     required this.playerID,
     required this.roomID,
-    required this.roundNumber,
   }) : super(key: key);
 
   @override
@@ -25,22 +26,32 @@ class ChatRoomScreen extends StatefulWidget {
 }
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
+  final AddSelectionstoRoom _addSelectionstoRoom =
+      AddSelectionstoRoom(); // Instantiate AddPlayertoRoom
+
   List<String> selectedPlayers = [];
 
   late String _documentID;
   late List<String> _playerIDs;
   late List<String> _connections;
 
+  late List<String> _playerNames;
+  int roundNumber = 1;
 
   DateTime? lastPressed;
+  late Timer _timer; // Timer for countdown
 
   bool _isLoading = true;
+
+  int countdown = 10; //max seconds for the count down
 
   @override
   void initState() {
     super.initState();
     //we can prevent the whole screen getting refreshed when there is a small change
     _fetchPlayerIDs(); //fetch playerID's when initializing the widget
+
+    startCountdown();
 
     // Initialize your future variables in initState
 
@@ -70,10 +81,30 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     });
 
 
+    getRoundNumberFromRoom('rooms', 'id', widget.roomID, 'roundNumber')
+        .then((fetchedRoundNumber) {
+      setState(() {
+        roundNumber = fetchedRoundNumber;
+      });
+    });
   }
 
 
   Stream<List<String>>? playerIDsStream;
+
+  void startCountdown() {
+    // Start a periodic timer that decrements the countdown value
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (countdown == 1) {
+        _timer.cancel(); // Cancel timer when countdown reaches 1
+        navigateToChatScreen(); // Navigate to chat screen
+      } else {
+        setState(() {
+          countdown--; // Decrement countdown by one each second
+        });
+      }
+    });
+  }
 
 //adding init funtion to load information at the start,
 
@@ -97,6 +128,32 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         _connections.add(connectionID);
       }
     });
+  void navigateToChatScreen() {
+    // Function to navigate to the ChatScreen
+    if (selectedPlayers.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Select at least 1 player to proceed'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } else {
+      _addSelectionstoRoom.addPlayerSelectionToRoom(
+          roomID: widget.roomID,
+          playerID: widget.playerID,
+          selectedPlayers: selectedPlayers,
+          roundNumber: roundNumber);
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ChatScreen(
+            roomID: widget.roomID,
+            senderID: widget.playerID,
+            receiverID: selectedPlayers.first,
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -146,10 +203,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   const SizedBox(height: 20),
                   profilePictureName(playerID: widget.playerID),
                   const SizedBox(height: 20),
-                  const Text(
-                    "ROUND",
+                  Text(
+                    "ROUND $roundNumber",
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 16.0,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF445069),
@@ -157,7 +214,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    "Please select a player to start the game",
+                    "Please select a player to start the round",
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 12.0,
@@ -204,7 +261,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       },
                     ),
                   ),
-                  buttonTemplate(
+                  Center(
+                    child: Text(
+                      'You have $countdown more second(s) to select players you want to chat with', // Countdown display
+                      style: const TextStyle(
+                        color: Color(0xFF445069),
+                        fontSize: 12.0,
+                      ),
+                    ),
+                  ),
+                  /* buttonTemplate(
                     text: 'Next',
                     color: const Color(0xFF756AB6),
                     textColor: Colors.white,
@@ -231,7 +297,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         );
                       }
                     },
-                  ),
+                  ),*/
                   const SizedBox(height: 120),
                 ],
               ),
@@ -324,6 +390,22 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               id != widget.playerID) //exclude the current player from the list
           .toList();
     });
+  }
+
+  // Future function to retrieve the round number -- useful to implement powerups
+  Future<int> getRoundNumberFromRoom(
+      String ref, String field, String value, String documentField) async {
+    var roomQuerySnapshot = await FirebaseFirestore.instance
+        .collection(ref)
+        .where(field, isEqualTo: value)
+        .limit(1)
+        .get();
+
+    if (roomQuerySnapshot.docs.isNotEmpty) {
+      return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
+    } else {
+      throw Exception('Room not found');
+    }
   }
 }
 

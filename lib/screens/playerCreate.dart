@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -28,16 +30,17 @@ class PlayerCreateHandler {
     // Creating a reference to the Firestore instance.
     final firestore = FirebaseFirestore.instance;
 
+    Random random = Random();
+
     try {
       // Adding the player data to the 'players' collection in Firestore.
       await firestore.collection('players').add({
         'id': playerID, // Storing the generated player ID.
         'name': playerName, // Storing the concatenated player name.
         'avatarID': avatarID,
-        'accessory': 0, // Temporary test value for accessory.
-        'faceEmoji': 0, // Temporary test value for face emoji.
-        'shadeColor': 0, // Temporary test value for shade color.
+        'powerup': random.nextInt(2) + 1, // generate either 1 or 2 random.
         'points': 0,
+        'rejects': 0,
         'timestamp':
             FieldValue.serverTimestamp(), // Adding a server-side timestamp.
       });

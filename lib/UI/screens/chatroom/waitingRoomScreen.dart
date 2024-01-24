@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
@@ -6,14 +7,10 @@ import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
 
 /// WaitingRoomScreen displays a waiting room for players between rounds.
 class WaitingRoomScreen extends StatefulWidget {
-  final int roundNumber; // Current round number
-  final List<Map<String, String>> playerIDs; // List of players in the room
   final String roomID; // Room number identifier
 
   const WaitingRoomScreen({
     Key? key,
-    required this.roundNumber,
-    required this.playerIDs,
     required this.roomID,
   }) : super(key: key);
 
@@ -26,11 +23,19 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
       false; // Flag to check if all players have completed the round
 
   DateTime? lastPressed;
+  late int roundNumber = 1; //set temperory number for smooth operation
 
   @override
   void initState() {
     super.initState();
     checkIfAllPlayersDone(); // Check if all players are done with the round
+    //Check round number
+    getRoundNumberFromRoom('rooms', 'id', widget.roomID, 'roundNumber')
+        .then((fetchedRoundNumber) {
+      setState(() {
+        roundNumber = fetchedRoundNumber;
+      });
+    });
   }
 
   void checkIfAllPlayersDone() {
@@ -103,7 +108,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                 children: [
                   // Display the current round number
                   Text(
-                    'ROUND ${widget.roundNumber}',
+                    'ROUND $roundNumber',
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -112,15 +117,6 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                   ),
                   const SizedBox(height: 20),
                   // Show a list of players in the waiting room
-                  Expanded(
-                    child: ListView(
-                      children: widget.playerIDs.map((playerID) {
-                        return profilePictureName(
-                            playerID: playerID[
-                                'playerID']!); // Replace with actual player data
-                      }).toList(),
-                    ),
-                  ),
                   // Display a message while waiting for other players
                   const Text(
                     'Hang on while the others finish',
@@ -142,5 +138,20 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
         ),
       ),
     );
+  }
+
+  Future<int> getRoundNumberFromRoom(
+      String ref, String field, String value, String documentField) async {
+    var roomQuerySnapshot = await FirebaseFirestore.instance
+        .collection(ref)
+        .where(field, isEqualTo: value)
+        .limit(1)
+        .get();
+
+    if (roomQuerySnapshot.docs.isNotEmpty) {
+      return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
+    } else {
+      throw Exception('Room not found');
+    }
   }
 }

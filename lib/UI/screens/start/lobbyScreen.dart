@@ -139,7 +139,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           stream: getMaxPlayersStream(widget.roomID),
           builder: (context, maxPlayersSnapshot) {
             if (!maxPlayersSnapshot.hasData) {
-              return const CircularProgressIndicator();
+              return buildLoadingIndicator();
             }
             int maxPlayers = maxPlayersSnapshot.data!;
 
@@ -147,7 +147,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               stream: getCurrentPlayersStream(widget.roomID),
               builder: (context, currentPlayersSnapshot) {
                 if (!currentPlayersSnapshot.hasData) {
-                  return const CircularProgressIndicator();
+                  return buildLoadingIndicator();
                 }
                 int currentPlayers = currentPlayersSnapshot.data!;
                 int remainingPlayers = maxPlayers - currentPlayers;
@@ -199,7 +199,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState ==
                                     ConnectionState.waiting) {
-                                  return const CircularProgressIndicator();
+                                  return buildLoadingIndicator();
                                 }
                                 if (!snapshot.hasData ||
                                     snapshot.data!.isEmpty) {
@@ -263,6 +263,25 @@ class _LobbyScreenState extends State<LobbyScreen> {
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget buildLoadingIndicator() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          LinearProgressIndicator(
+            backgroundColor: Colors.grey[300],
+            valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            "Waiting for players...",
+            style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+          ),
+        ],
       ),
     );
   }
