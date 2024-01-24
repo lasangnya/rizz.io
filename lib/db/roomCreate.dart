@@ -36,6 +36,7 @@ class RoomCreate {
     try {
       // Adding the room to a collection in Firestore
       await firestore.collection('rooms').add({
+        'connections': <String>[],
         'countdown': countdownTime,
         'id': roomID,
         'players': selectedNumberOfPlayers,

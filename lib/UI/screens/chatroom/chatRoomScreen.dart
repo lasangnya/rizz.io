@@ -29,7 +29,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   late String _documentID;
   late List<String> _playerIDs;
-  late List<String> _playerNames;
+  late List<String> _connections;
+
 
   DateTime? lastPressed;
 
@@ -55,22 +56,22 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             .then((playerIDs) {
           _playerIDs = playerIDs;
           _playerIDs.remove(widget.playerID);
-
-          // Fetch player names for each player ID
-          _playerNames = [];
-          Future.wait(
-            _playerIDs.map(
-                (playerID) => getPlayerNameFromRef("players", "id", playerID)),
-          ).then((playerNames) {
-            setState(() {
-              _playerNames = playerNames;
-              _isLoading = false;
-            });
-          });
         });
       });
     });
+
+    getConnectionsFromRef("rooms", "id", widget.roomID).then((value) {
+      setState(() {
+        _connections = value;
+        if (kDebugMode) {
+          print(_connections);
+        }
+      });
+    });
+
+
   }
+
 
   Stream<List<String>>? playerIDsStream;
 
@@ -82,6 +83,18 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         selectedPlayers.remove(playerID);
       } else {
         selectedPlayers.add(playerID);
+      }
+    });
+  }
+
+
+  void _setLocalConnections(String targetID) {
+    String connectionID = '${widget.playerID}_$targetID';
+    setState(() {
+      if (_connections.contains(connectionID)) {
+        _connections.remove(connectionID);
+      } else {
+        _connections.add(connectionID);
       }
     });
   }
@@ -181,7 +194,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                             return PlayerGridItem(
                               playerID: playerID,
                               isSelected: isSelected,
-                              onTap: () => _togglePlayerSelection(playerID),
+                              onTap: () => {
+                                _togglePlayerSelection(playerID),
+                                _setLocalConnections(playerID),
+                              },
                             );
                           },
                         );
@@ -192,7 +208,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     text: 'Next',
                     color: const Color(0xFF756AB6),
                     textColor: Colors.white,
-                    onPressed: () {
+                    onPressed: () async {
                       if (selectedPlayers.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -202,6 +218,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           ),
                         );
                       } else {
+                        await setConnectionsFromRef('rooms', 'id', widget.roomID, _connections);
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -309,3 +326,245 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     });
   }
 }
+
+
+Future<List<String>> getConnectionsFromRef(
+    String ref, String field, String value) async {
+  CollectionReference<Map<String, dynamic>> collectionRef =
+  FirebaseFirestore.instance.collection(ref);
+
+  QuerySnapshot<Map<String, dynamic>> querySnapshot =
+  await collectionRef.where(field, isEqualTo: value).get();
+
+  DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+      querySnapshot.docs.first;
+
+  List<dynamic> connectionsData = documentSnapshot.data()?['connections'] ?? [];
+  List<String> connections = List<String>.from(connectionsData);
+
+  return connections;
+}
+
+//------------------------------------------------------------------------------
+// Before all player's are ready State
+
+// Function to add the player's selected connections to the global list and updating it
+Future<void> setConnectionsFromRef(String ref, String field, String value, List<String> localConnections) async {
+  CollectionReference<Map<String, dynamic>> collectionRef =
+  FirebaseFirestore.instance.collection(ref);
+
+  QuerySnapshot<Map<String, dynamic>> querySnapshot =
+  await collectionRef.where(field, isEqualTo: value).get();
+
+  DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+      querySnapshot.docs.first;
+
+  //Retrieve the global set and the local connections to it
+  List<dynamic> connectionsData = documentSnapshot.data()?['connections'] ?? [];
+  List<String> globalConnections = List<String>.from(connectionsData);
+  globalConnections.addAll(localConnections);
+  // Update the connections field with the global connections
+  await documentSnapshot.reference.update({'connections': globalConnections});
+}
+
+
+
+
+// Function to set the player's ready state
+Future<void> setPlayerReadyState({
+  required String roomID,
+  required String playerID,
+}) async {
+  try {
+    // Query to find the room document by 'id'
+    QuerySnapshot roomQuery = await FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: roomID)
+        .limit(1)
+        .get();
+
+    if (roomQuery.docs.isNotEmpty) {
+      DocumentReference roomDocRef = roomQuery.docs.first.reference;
+      CollectionReference playersRef = roomDocRef.collection('players');
+
+      // Set the Ready State for the player
+      await playersRef.doc(playerID).update({
+        'ready': true,
+      });
+    } else {
+      // If the room with the given 'id' does not exist, log an error
+      if (kDebugMode) {
+        print('No room found with id: $roomID');
+      }
+    }
+  } catch (e) {
+    // If there's an error during the operation, log it
+    if (kDebugMode) {
+      print('Error setting player Ready State: $e');
+    }
+  }
+}
+
+
+//------------------------------------------------------------------------------
+// Check and Sort State
+
+
+
+// Function to check if all players in the room are ready
+Future<bool> areAllPlayersReady(String roomID) async {
+  try {
+    // Query to find the room document by 'id'
+    QuerySnapshot roomQuery = await FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: roomID)
+        .limit(1)
+        .get();
+
+    if (roomQuery.docs.isNotEmpty) {
+      DocumentReference roomDocRef = roomQuery.docs.first.reference;
+      QuerySnapshot playersQuery = await roomDocRef
+          .collection('players')
+          .where('ready', isEqualTo: false)
+          .limit(1)
+          .get();
+
+      // If there are no players with 'ready' set to false, all players are ready
+      return playersQuery.docs.isEmpty;
+    } else {
+      // If the room with the given 'id' does not exist, log an error
+      if (kDebugMode) {
+        print('No room found with id: $roomID');
+      }
+      return false;
+    }
+  } catch (e) {
+    // If there's an error during the operation, log it and return false
+    if (kDebugMode) {
+      print('Error checking player readiness: $e');
+    }
+    return false;
+  }
+}
+
+
+// Function to check if all players in the room are ready
+Future<void> sortGlobalConnections(String ref, String field, String value) async {
+CollectionReference<Map<String, dynamic>> collectionRef =
+FirebaseFirestore.instance.collection(ref);
+
+QuerySnapshot<Map<String, dynamic>> querySnapshot =
+await collectionRef.where(field, isEqualTo: value).get();
+
+DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+querySnapshot.docs.first;
+
+//Retrieve the global set and the local connections to it
+List<dynamic> connectionsData = documentSnapshot.data()?['connections'] ?? [];
+List<String> globalConnections = List<String>.from(connectionsData);
+
+globalConnections = sortConnectionsByPlayerAppearances(globalConnections);
+//sortGlobal
+// Update the connections field with the global connections
+await documentSnapshot.reference.update({'connections': globalConnections});
+}
+
+
+// Count the number of appearances for each player ID in the given connections
+Map<String, int> countPlayerAppearances(List<String> globalConnections) {
+  // Initialize an empty map to store player appearances
+  Map<String, int> playerAppearances = {};
+
+  // Iterate through each connection in the globalConnections list
+  for (String connection in globalConnections) {
+    // Split the connection string into individual player IDs
+    List<String> players = connection.split('_');
+
+    // Increment the count for each player ID in the connection
+    for (String player in players) {
+      if (playerAppearances.containsKey(player)) {
+        playerAppearances[player] = playerAppearances[player]! + 1;
+      } else {
+        playerAppearances[player] = 1;
+      }
+    }
+  }
+
+  // Return the map containing player IDs and their respective appearance counts
+  return playerAppearances;
+}
+
+// Sort the globalConnections list based on player appearances
+List<String> sortConnectionsByPlayerAppearances(List<String> globalConnections) {
+  // Get the player appearances map using the countPlayerAppearances method
+  Map<String, int> playerAppearances = countPlayerAppearances(globalConnections);
+
+  // Sort the globalConnections list based on player appearances
+  globalConnections.sort((a, b) {
+    int appearancesA = a.split('_').fold(0, (sum, player) => sum + playerAppearances[player]!);
+    int appearancesB = b.split('_').fold(0, (sum, player) => sum + playerAppearances[player]!);
+    return appearancesB.compareTo(appearancesA);
+  });
+
+  return globalConnections;
+}
+
+
+//------------------------------------------------------------------------------
+// after all player's are ready State
+
+
+// Function to set the list of string connections for the player from the global list
+Future<void> setPlayerConnections({
+  required String roomID,
+  required String playerID,
+  required List<String> connections,
+}) async {
+  try {
+    // Query to find the room document by 'id'
+    QuerySnapshot roomQuery = await FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: roomID)
+        .limit(1)
+        .get();
+
+    if (roomQuery.docs.isNotEmpty) {
+      DocumentReference roomDocRef = roomQuery.docs.first.reference;
+      CollectionReference playersRef = roomDocRef.collection('players');
+
+      // Filter connections to include only strings containing the player's ID
+      List<String> localConnections =
+      connections.where((connection) => connection.contains(playerID)).toList();
+
+      // Set the list of filtered connections for the player
+      await playersRef.doc(playerID).update({
+        'connections': localConnections,
+      });
+    } else {
+      // If the room with the given 'id' does not exist, log an error
+      if (kDebugMode) {
+        print('No room found with id: $roomID');
+      }
+    }
+  } catch (e) {
+    // If there's an error during the operation, log it
+    if (kDebugMode) {
+      print('Error setting player connections: $e');
+    }
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

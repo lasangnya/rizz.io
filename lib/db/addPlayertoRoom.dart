@@ -24,6 +24,8 @@ class AddPlayertoRoom {
         // Add the playerID to the room's players collection
         await playersRef.doc(playerID).set({
           'playerID': playerID,
+          'connections': <String>[],
+          'ready': false, // Set 'ready' to false
           // Add any additional player info here
         });
 

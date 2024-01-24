@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
     return const MaterialApp(
       home: Scaffold(
         body: Center(
-          child: startScreen(),
+          //child: startScreen(),
           //PlayerInputWidget(),
           //RoomInputWidget(),
           //RoomScreen(ID: 'All rooms info',),
@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
           //FileSharing(ID: 'VT29'),
           //child: LobbyScreen(playerID: 'Las4290', roomID: 'VT29'),
           //chatSelection(roomId: 'VT29', mainId: '7234', playersIds: ['1064', '2488', '7475', '7234', '4834']),
-          //child: ChatRoomScreen(roomID: 'VT29', playerID: 'Las4290', roundNumber: 1),
+          child: ChatRoomScreen(roomID: 'VT29', playerID: 'Las4290', roundNumber: 1),
           //child: ChatScreen( roomID: '1BO6', senderID: 'TestTest7104',  receiverID: 'TestTest7104',),
         ),
       ),

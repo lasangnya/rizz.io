@@ -80,12 +80,6 @@ flutter:
     - lib/assets/profilepictures/dp6.png
     - lib/assets/profilepictures/dp7.png
     - lib/assets/profilepictures/dp8.png
-    - lib/assets/sounds/add_points_receiver.mp3
-    - lib/assets/sounds/error_sound.mp3
-    - lib/assets/sounds/incoming_message.mp3
-    - lib/assets/sounds/point_increase_receiver.mp3
-    - lib/assets/sounds/powerup_start.mp3
-    - lib/assets/sounds/surprised_sound.mp3
 
 
 

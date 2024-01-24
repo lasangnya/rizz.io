@@ -47,8 +47,7 @@ class RoomChecker {
       // Then, get the current number of players in the 'players' subcollection.
       final playersSnapshot = await _firestore
           .collection('rooms')
-          .doc(roomDocument
-              .id) // Use the document ID to reference the correct room document
+          .doc(roomDocument.id) // Use the document ID to reference the correct room document
           .collection('players')
           .get();
 
