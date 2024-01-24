@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ffi';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +32,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   Stream<List<String>>? playerIDsStream;
   late List<String> _connections;
-  late int roundNumber;
+
+  late List<String> _playerConnections;
+  int roundNumber = 1;
 
   DateTime? lastPressed;
   late Timer _timer; // Timer for countdown
@@ -52,17 +55,20 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         roundNumber = fetchedRoundNumber;
       });
     });
+
   }
 
 
 
   void startCountdown() {
     // Start a periodic timer that decrements the countdown value
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       if (countdown == 1) {
         _timer.cancel(); // Cancel timer when countdown reaches 1
         //add end timer state!!
-        navigateToChatScreen(); // Navigate to chat screen
+        //navigateToChatScreen(); // Navigate to chat screen
+        await setConnectionsFromRef('rooms', 'id', widget.roomID, _connections);
+        await setPlayerReadyState(roomID: widget.roomID, playerID: widget.playerID);
       } else {
         setState(() {
           countdown--; // Decrement countdown by one each second
@@ -94,6 +100,22 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   }
   void navigateToChatScreen() {
     // Function to navigate to the ChatScreen
+    getPlayerConnections(roomID: widget.roomID, playerID: widget.playerID).then((value) {
+      setState(() {
+        _playerConnections = value;
+      });
+    });
+    // Retrieve the first connection
+    String firstConnection = _playerConnections.first;
+    //you want to remove it from the playerconnections after retrieving it
+
+    // Split the connection into senderID and receiverID
+    List<String> ids = firstConnection.split('_');
+    String senderID = ids[0];
+    String receiverID = ids[1];
+
+
+
     if (selectedPlayers.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -108,8 +130,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           builder: (context) =>
               ChatScreen(
                 roomID: widget.roomID,
-                senderID: widget.playerID,
-                receiverID: selectedPlayers.first,
+                senderID: senderID,
+                receiverID: receiverID,
               ),
         ),
       );
@@ -234,7 +256,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                               isSelected: isSelected,
                               onTap: () =>
                               {
-                                //_setLocalConnections(playerID),
+                                _setLocalConnections(playerID),
                                 _togglePlayerSelection(playerID),
                               },
                             );
@@ -296,11 +318,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       ),
     );
   }
-
-
-
-
-
 }
 
 
@@ -517,6 +534,54 @@ Future<void> setPlayerConnections({
     if (kDebugMode) {
       print('Error setting player connections: $e');
     }
+  }
+}
+
+
+// Function to retrieve the list of string connections for the player from the global list
+Future<List<String>> getPlayerConnections({
+  required String roomID,
+  required String playerID,
+}) async {
+  try {
+    // Query to find the room document by 'id'
+    QuerySnapshot roomQuery = await FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: roomID)
+        .limit(1)
+        .get();
+
+    if (roomQuery.docs.isNotEmpty) {
+      DocumentReference roomDocRef = roomQuery.docs.first.reference;
+      CollectionReference playersRef = roomDocRef.collection('players');
+
+      // Retrieve the player's document
+      DocumentSnapshot playerDoc = await playersRef.doc(playerID).get();
+
+      if (playerDoc.exists) {
+        // Retrieve and return the player's connections
+        List<String> connections = List<String>.from(playerDoc['connections']);
+        return connections;
+      } else {
+        // If the player document does not exist, log an error
+        if (kDebugMode) {
+          print('No player found with id: $playerID');
+        }
+        return [];
+      }
+    } else {
+      // If the room with the given 'id' does not exist, log an error
+      if (kDebugMode) {
+        print('No room found with id: $roomID');
+      }
+      return [];
+    }
+  } catch (e) {
+    // If there's an error during the operation, log it
+    if (kDebugMode) {
+      print('Error getting player connections: $e');
+    }
+    return [];
   }
 }
 
