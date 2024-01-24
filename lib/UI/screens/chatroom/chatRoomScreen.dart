@@ -26,24 +26,16 @@ class ChatRoomScreen extends StatefulWidget {
 }
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
-  final AddSelectionstoRoom _addSelectionstoRoom =
-      AddSelectionstoRoom(); // Instantiate AddPlayertoRoom
 
   List<String> selectedPlayers = [];
 
-  late String _documentID;
-  late List<String> _playerIDs;
+  Stream<List<String>>? playerIDsStream;
   late List<String> _connections;
-
-  late List<String> _playerNames;
-  int roundNumber = 1;
+  late int roundNumber;
 
   DateTime? lastPressed;
   late Timer _timer; // Timer for countdown
-
-  bool _isLoading = true;
-
-  int countdown = 10; //max seconds for the count down
+  int countdown = 30; //max seconds for the count down
 
   @override
   void initState() {
@@ -54,33 +46,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     startCountdown();
 
     // Initialize your future variables in initState
-
-    // Get information about the chat room
-    getFutureDocumentSnapshotFromRef('rooms', 'id', widget.roomID)
-        .then((value) {
-      setState(() {
-        DocumentSnapshot<Map<String, dynamic>> documentSnapshot = value;
-        _documentID = documentSnapshot.id;
-
-        // Get information about the players IDs
-        getPlayerIDsFromRef('rooms', _documentID, 'players', 'playerID')
-            .then((playerIDs) {
-          _playerIDs = playerIDs;
-          _playerIDs.remove(widget.playerID);
-        });
-      });
-    });
-
-    getConnectionsFromRef("rooms", "id", widget.roomID).then((value) {
-      setState(() {
-        _connections = value;
-        if (kDebugMode) {
-          print(_connections);
-        }
-      });
-    });
-
-
     getRoundNumberFromRoom('rooms', 'id', widget.roomID, 'roundNumber')
         .then((fetchedRoundNumber) {
       setState(() {
@@ -90,13 +55,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   }
 
 
-  Stream<List<String>>? playerIDsStream;
 
   void startCountdown() {
     // Start a periodic timer that decrements the countdown value
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (countdown == 1) {
         _timer.cancel(); // Cancel timer when countdown reaches 1
+        //add end timer state!!
         navigateToChatScreen(); // Navigate to chat screen
       } else {
         setState(() {
@@ -105,8 +70,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       }
     });
   }
-
-//adding init funtion to load information at the start,
 
   void _togglePlayerSelection(String playerID) {
     setState(() {
@@ -128,6 +91,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         _connections.add(connectionID);
       }
     });
+  }
   void navigateToChatScreen() {
     // Function to navigate to the ChatScreen
     if (selectedPlayers.isEmpty) {
@@ -138,22 +102,39 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         ),
       );
     } else {
-      _addSelectionstoRoom.addPlayerSelectionToRoom(
-          roomID: widget.roomID,
-          playerID: widget.playerID,
-          selectedPlayers: selectedPlayers,
-          roundNumber: roundNumber);
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => ChatScreen(
-            roomID: widget.roomID,
-            senderID: widget.playerID,
-            receiverID: selectedPlayers.first,
-          ),
+          builder: (context) =>
+              ChatScreen(
+                roomID: widget.roomID,
+                senderID: widget.playerID,
+                receiverID: selectedPlayers.first,
+              ),
         ),
       );
     }
+  }
+
+  //method to fetch players currently in the room
+//used stream to update realtime
+  void _fetchPlayerIDs() {
+    playerIDsStream = FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: widget.roomID)
+        .limit(1)
+        .snapshots()
+        .asyncMap((snapshot) async {
+      if (snapshot.docs.isEmpty) return <String>[];
+      var roomDoc = snapshot.docs.first;
+      var playersSnapshot = await roomDoc.reference.collection('players')
+          .get();
+      return playersSnapshot.docs
+          .map((doc) => doc.id)
+          .where((id) =>
+      id != widget.playerID) //exclude the current player from the list
+          .toList();
+    });
   }
 
   @override
@@ -237,7 +218,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         return GridView.builder(
                           padding: const EdgeInsets.all(6.0),
                           gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
                             childAspectRatio: 3 / 3,
                             crossAxisSpacing: 0,
@@ -247,13 +228,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           itemBuilder: (context, index) {
                             final playerID = playerIDs[index];
                             final isSelected =
-                                selectedPlayers.contains(playerID);
+                            selectedPlayers.contains(playerID);
                             return PlayerGridItem(
                               playerID: playerID,
                               isSelected: isSelected,
-                              onTap: () => {
+                              onTap: () =>
+                              {
+                                //_setLocalConnections(playerID),
                                 _togglePlayerSelection(playerID),
-                                _setLocalConnections(playerID),
                               },
                             );
                           },
@@ -263,7 +245,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   ),
                   Center(
                     child: Text(
-                      'You have $countdown more second(s) to select players you want to chat with', // Countdown display
+                      'You have $countdown more second(s) to select players you want to chat with',
+                      // Countdown display
                       style: const TextStyle(
                         color: Color(0xFF445069),
                         fontSize: 12.0,
@@ -314,124 +297,20 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     );
   }
 
-  Stream<QuerySnapshot> getPlayers(String documentID) {
-    return FirebaseFirestore.instance
-        .collection('rooms')
-        .doc(documentID)
-        .collection('players')
-        .snapshots();
-  }
 
-  Future<DocumentSnapshot<Map<String, dynamic>>>
-      getFutureDocumentSnapshotFromRef(
-          String ref, String field, String value) async {
-    CollectionReference<Map<String, dynamic>> collectionRef =
-        FirebaseFirestore.instance.collection(ref);
 
-    QuerySnapshot<Map<String, dynamic>> querySnapshot =
-        await collectionRef.where(field, isEqualTo: value).get();
 
-    return querySnapshot.docs.first;
-  }
 
-  Future<List<String>> getPlayerIDsFromRef(
-      String ref, String documentID, String subRef, String field) async {
-    CollectionReference<Map<String, dynamic>> collectionRef = FirebaseFirestore
-        .instance
-        .collection(ref)
-        .doc(documentID)
-        .collection(subRef);
-
-    QuerySnapshot<Map<String, dynamic>> querySnapshot =
-        await collectionRef.get();
-
-    List<String> playerIDs = [];
-
-    for (DocumentSnapshot<Map<String, dynamic>> documentSnapshot
-        in querySnapshot.docs) {
-      String playerID = documentSnapshot.data()?[field] ?? '';
-      playerIDs.add(playerID);
-    }
-
-    return playerIDs;
-  }
-
-  Future<String> getPlayerNameFromRef(
-      String ref, String field, String value) async {
-    CollectionReference<Map<String, dynamic>> collectionRef =
-        FirebaseFirestore.instance.collection(ref);
-
-    QuerySnapshot<Map<String, dynamic>> querySnapshot =
-        await collectionRef.where(field, isEqualTo: value).get();
-
-    DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
-        querySnapshot.docs.first;
-
-    String playerName = documentSnapshot.data()?['name'] ?? '';
-
-    return playerName;
-  }
-
-  //method to fetch players currently in the room
-  //used stream to update realtime
-  void _fetchPlayerIDs() {
-    playerIDsStream = FirebaseFirestore.instance
-        .collection('rooms')
-        .where('id', isEqualTo: widget.roomID)
-        .limit(1)
-        .snapshots()
-        .asyncMap((snapshot) async {
-      if (snapshot.docs.isEmpty) return <String>[];
-      var roomDoc = snapshot.docs.first;
-      var playersSnapshot = await roomDoc.reference.collection('players').get();
-      return playersSnapshot.docs
-          .map((doc) => doc.id)
-          .where((id) =>
-              id != widget.playerID) //exclude the current player from the list
-          .toList();
-    });
-  }
-
-  // Future function to retrieve the round number -- useful to implement powerups
-  Future<int> getRoundNumberFromRoom(
-      String ref, String field, String value, String documentField) async {
-    var roomQuerySnapshot = await FirebaseFirestore.instance
-        .collection(ref)
-        .where(field, isEqualTo: value)
-        .limit(1)
-        .get();
-
-    if (roomQuerySnapshot.docs.isNotEmpty) {
-      return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
-    } else {
-      throw Exception('Room not found');
-    }
-  }
 }
 
 
-Future<List<String>> getConnectionsFromRef(
-    String ref, String field, String value) async {
-  CollectionReference<Map<String, dynamic>> collectionRef =
-  FirebaseFirestore.instance.collection(ref);
-
-  QuerySnapshot<Map<String, dynamic>> querySnapshot =
-  await collectionRef.where(field, isEqualTo: value).get();
-
-  DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
-      querySnapshot.docs.first;
-
-  List<dynamic> connectionsData = documentSnapshot.data()?['connections'] ?? [];
-  List<String> connections = List<String>.from(connectionsData);
-
-  return connections;
-}
 
 //------------------------------------------------------------------------------
 // Before all player's are ready State
 
 // Function to add the player's selected connections to the global list and updating it
-Future<void> setConnectionsFromRef(String ref, String field, String value, List<String> localConnections) async {
+Future<void> setConnectionsFromRef(String ref, String field, String value,
+    List<String> localConnections) async {
   CollectionReference<Map<String, dynamic>> collectionRef =
   FirebaseFirestore.instance.collection(ref);
 
@@ -442,14 +321,13 @@ Future<void> setConnectionsFromRef(String ref, String field, String value, List<
       querySnapshot.docs.first;
 
   //Retrieve the global set and the local connections to it
-  List<dynamic> connectionsData = documentSnapshot.data()?['connections'] ?? [];
+  List<dynamic> connectionsData = documentSnapshot.data()?['connections'] ??
+      [];
   List<String> globalConnections = List<String>.from(connectionsData);
   globalConnections.addAll(localConnections);
   // Update the connections field with the global connections
   await documentSnapshot.reference.update({'connections': globalConnections});
 }
-
-
 
 
 // Function to set the player's ready state
@@ -492,7 +370,6 @@ Future<void> setPlayerReadyState({
 // Check and Sort State
 
 
-
 // Function to check if all players in the room are ready
 Future<bool> areAllPlayersReady(String roomID) async {
   try {
@@ -531,24 +408,26 @@ Future<bool> areAllPlayersReady(String roomID) async {
 
 
 // Function to check if all players in the room are ready
-Future<void> sortGlobalConnections(String ref, String field, String value) async {
-CollectionReference<Map<String, dynamic>> collectionRef =
-FirebaseFirestore.instance.collection(ref);
+Future<void> sortGlobalConnections(String ref, String field,
+    String value) async {
+  CollectionReference<Map<String, dynamic>> collectionRef =
+  FirebaseFirestore.instance.collection(ref);
 
-QuerySnapshot<Map<String, dynamic>> querySnapshot =
-await collectionRef.where(field, isEqualTo: value).get();
+  QuerySnapshot<Map<String, dynamic>> querySnapshot =
+  await collectionRef.where(field, isEqualTo: value).get();
 
-DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
-querySnapshot.docs.first;
+  DocumentSnapshot<Map<String, dynamic>> documentSnapshot =
+      querySnapshot.docs.first;
 
 //Retrieve the global set and the local connections to it
-List<dynamic> connectionsData = documentSnapshot.data()?['connections'] ?? [];
-List<String> globalConnections = List<String>.from(connectionsData);
+  List<dynamic> connectionsData = documentSnapshot.data()?['connections'] ??
+      [];
+  List<String> globalConnections = List<String>.from(connectionsData);
 
-globalConnections = sortConnectionsByPlayerAppearances(globalConnections);
+  globalConnections = sortConnectionsByPlayerAppearances(globalConnections);
 //sortGlobal
 // Update the connections field with the global connections
-await documentSnapshot.reference.update({'connections': globalConnections});
+  await documentSnapshot.reference.update({'connections': globalConnections});
 }
 
 
@@ -577,14 +456,18 @@ Map<String, int> countPlayerAppearances(List<String> globalConnections) {
 }
 
 // Sort the globalConnections list based on player appearances
-List<String> sortConnectionsByPlayerAppearances(List<String> globalConnections) {
+List<String> sortConnectionsByPlayerAppearances(
+    List<String> globalConnections) {
   // Get the player appearances map using the countPlayerAppearances method
-  Map<String, int> playerAppearances = countPlayerAppearances(globalConnections);
+  Map<String, int> playerAppearances = countPlayerAppearances(
+      globalConnections);
 
   // Sort the globalConnections list based on player appearances
   globalConnections.sort((a, b) {
-    int appearancesA = a.split('_').fold(0, (sum, player) => sum + playerAppearances[player]!);
-    int appearancesB = b.split('_').fold(0, (sum, player) => sum + playerAppearances[player]!);
+    int appearancesA = a.split('_').fold(
+        0, (sum, player) => sum + playerAppearances[player]!);
+    int appearancesB = b.split('_').fold(
+        0, (sum, player) => sum + playerAppearances[player]!);
     return appearancesB.compareTo(appearancesA);
   });
 
@@ -616,7 +499,8 @@ Future<void> setPlayerConnections({
 
       // Filter connections to include only strings containing the player's ID
       List<String> localConnections =
-      connections.where((connection) => connection.contains(playerID)).toList();
+      connections.where((connection) => connection.contains(playerID))
+          .toList();
 
       // Set the list of filtered connections for the player
       await playersRef.doc(playerID).update({
@@ -637,13 +521,25 @@ Future<void> setPlayerConnections({
 }
 
 
+//------------------------------------------------------------------------------
+// Get initial values from cloud Firestore
 
 
+// Future function to retrieve the round number -- useful to implement powerups
+Future<int> getRoundNumberFromRoom(String ref, String field, String value,
+    String documentField) async {
+  var roomQuerySnapshot = await FirebaseFirestore.instance
+      .collection(ref)
+      .where(field, isEqualTo: value)
+      .limit(1)
+      .get();
 
-
-
-
-
+  if (roomQuerySnapshot.docs.isNotEmpty) {
+    return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
+  } else {
+    throw Exception('Room not found');
+  }
+}
 
 
 
