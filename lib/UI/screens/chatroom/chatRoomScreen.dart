@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ffi';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -60,12 +61,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   void startCountdown() {
     // Start a periodic timer that decrements the countdown value
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       if (countdown == 1) {
         _timer.cancel(); // Cancel timer when countdown reaches 1
         //add end timer state!!
-        //
-        navigateToNextScreen(); // Navigate to waiting room screen
+        navigateToNextScreen(); // Navigate to chat screen
       } else {
         setState(() {
           countdown--; // Decrement countdown by one each second

@@ -33,8 +33,6 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   void initState() {
     super.initState();
     chatManager = ChatManager();
-    playerReadyTimer = Timer.periodic(
-        const Duration(seconds: 1), (Timer t) => checkIfAllPlayersDone());
     //Check round number
     getRoundNumberFromRoom('rooms', 'id', widget.roomID, 'roundNumber')
         .then((fetchedRoundNumber) {
@@ -42,6 +40,8 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
         roundNumber = fetchedRoundNumber;
       });
     });
+    playerReadyTimer = Timer.periodic(
+        const Duration(seconds: 1), (Timer t) => checkIfAllPlayersDone());
   }
 
   void checkIfAllPlayersDone() async {
@@ -119,29 +119,31 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                   colors: [Color(0xFFFFE5E5), Color(0xFFFFFFFF)],
                 ),
               ),
-              child: Column(
-                children: [
-                  // Display the current round number
-                  Text(
-                    'ROUND $roundNumber',
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF445069),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  // Show a list of players in the waiting room
-                  // Display a message while waiting for other players
-                  const Text(
-                    'Waiting for players...',
-                    style: TextStyle(
-                      color: Color(0xFF445069),
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
-              ),
+              child: allPlayersReady
+                  ? Column(
+                      children: [
+                        // Display the current round number
+                        Text(
+                          'ROUND $roundNumber',
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF445069),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        // Show a list of players in the waiting room
+                        // Display a message while waiting for other players
+                        const Text(
+                          'Waiting for players...',
+                          style: TextStyle(
+                            color: Color(0xFF445069),
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    )
+                  : buildLoadingIndicator(),
             ),
             Positioned(
               left: 65,
@@ -168,5 +170,24 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
     } else {
       throw Exception('Room not found');
     }
+  }
+
+  Widget buildLoadingIndicator() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          LinearProgressIndicator(
+            backgroundColor: Colors.grey[300],
+            valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            "Waiting for players...",
+            style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+          ),
+        ],
+      ),
+    );
   }
 }
