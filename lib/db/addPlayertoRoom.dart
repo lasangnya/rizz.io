@@ -96,3 +96,46 @@ class AddSelectionstoRoom {
     }
   }
 }
+
+class RemovePlayerFromRoom {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // Method to add a player to an existing room by searching the room with 'id'
+  Future<bool> removePlayerFromRoom(
+      {required String roomID, required String playerID}) async {
+    try {
+      // Query to find the room document by 'id'
+      QuerySnapshot roomQuery = await _firestore
+          .collection('rooms')
+          .where('id', isEqualTo: roomID) // Search rooms by 'id'
+          .limit(1) // Assuming 'id' is unique, there should only be one match
+          .get();
+
+      // Check if the query is successful and we find at least one document
+      if (roomQuery.docs.isNotEmpty) {
+        // Reference to the specific room's document
+        DocumentReference roomDocRef = roomQuery.docs.first.reference;
+        // Reference to the specific room's subcollection of players
+        CollectionReference playersRef = roomDocRef.collection('players');
+
+        // Remove the playerID from the room's players collection
+        await playersRef.doc(playerID).delete();
+
+        // If the operation is successful, you can optionally return true or handle it accordingly
+        return true;
+      } else {
+        // If the room with the given 'id' does not exist, log an error
+        if (kDebugMode) {
+          print('No room found with id: $roomID');
+        }
+        return false;
+      }
+    } catch (e) {
+      // If there's an error during the operation, log it and return false
+      if (kDebugMode) {
+        print('Error removing player from the room: $e');
+      }
+      return false;
+    }
+  }
+}

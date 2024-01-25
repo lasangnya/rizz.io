@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:password_generator/password_generator.dart';
 
 // A utility class for handling player input and adding data to Firestore.
@@ -14,7 +13,7 @@ class PlayerCreateHandler {
     required String avatarID,
   }) async {
     // Initializing a password generator with specific criteria.
-    final _passwordGenerator = PasswordGenerator(
+    final passwordGenerator = PasswordGenerator(
       length: 4,
       hasCapitalLetters: false,
       hasNumbers: true,
@@ -23,7 +22,7 @@ class PlayerCreateHandler {
     );
 
     // Generating a player ID using the password generator.
-    String? playerTAG = _passwordGenerator.generatePassword();
+    String? playerTAG = passwordGenerator.generatePassword();
     // Concatenating the playerName with playerID, if playerName is not empty.
     String playerID = playerName.isNotEmpty ? playerName + playerTAG : "";
 

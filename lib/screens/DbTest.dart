@@ -85,7 +85,7 @@ class _RoomInputWidgetState extends State<RoomInputWidget> {
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide:
-                        BorderSide(width: 3, color: Colors.deepPurpleAccent))),
+                        const BorderSide(width: 3, color: Colors.deepPurpleAccent))),
             value: playersValue,
             items: players
                 .map((item) => DropdownMenuItem<int>(
@@ -103,7 +103,7 @@ class _RoomInputWidgetState extends State<RoomInputWidget> {
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide:
-                        BorderSide(width: 3, color: Colors.deepPurpleAccent))),
+                        const BorderSide(width: 3, color: Colors.deepPurpleAccent))),
             value: countDownValue,
             items: countDown
                 .map((item) => DropdownMenuItem<int>(
@@ -121,7 +121,7 @@ class _RoomInputWidgetState extends State<RoomInputWidget> {
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide:
-                        BorderSide(width: 3, color: Colors.deepPurpleAccent))),
+                        const BorderSide(width: 3, color: Colors.deepPurpleAccent))),
             value: roundsValue,
             items: rounds
                 .map((item) => DropdownMenuItem<int>(

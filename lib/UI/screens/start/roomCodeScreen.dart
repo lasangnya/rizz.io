@@ -21,13 +21,13 @@ class _RoomCodeScreenState extends State<RoomCodeScreen> {
     // Trim the entered room code to remove any leading/trailing whitespace
     String roomCode = _roomCodeController.text.trim();
 
-    final RoomChecker _roomChecker = RoomChecker();
+    final RoomChecker roomChecker = RoomChecker();
 
     // Check if the room code is not empty
     if (roomCode.isNotEmpty) {
       // Asynchronously check if the room exists using the RoomChecker class
-      bool isRoomExisting = await _roomChecker.isRoomExisting(roomCode);
-      bool canJoin = await _roomChecker.canJoinRoom(roomCode);
+      bool isRoomExisting = await roomChecker.isRoomExisting(roomCode);
+      bool canJoin = await roomChecker.canJoinRoom(roomCode);
 
       // If the room exists, navigate to NameConfirmScreen with room details
       if (isRoomExisting && canJoin) {

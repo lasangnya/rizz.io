@@ -1,17 +1,20 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
-import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
+import 'package:rizz/db/chatManager.dart';
 
 /// WaitingRoomScreen displays a waiting room for players between rounds.
 class WaitingRoomScreen extends StatefulWidget {
   final String roomID; // Room number identifier
+  final String playerID; //Identifyer for the player
 
   const WaitingRoomScreen({
     Key? key,
     required this.roomID,
+    required this.playerID,
   }) : super(key: key);
 
   @override
@@ -19,16 +22,19 @@ class WaitingRoomScreen extends StatefulWidget {
 }
 
 class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
-  bool allPlayersDone =
-      false; // Flag to check if all players have completed the round
-
+  ChatManager chatManager = ChatManager();
+  bool allPlayersReady = false;
   DateTime? lastPressed;
   late int roundNumber = 1; //set temperory number for smooth operation
+  Timer? playerReadyTimer;
+  List<String> globalConnections = [];
 
   @override
   void initState() {
     super.initState();
-    checkIfAllPlayersDone(); // Check if all players are done with the round
+    chatManager = ChatManager();
+    playerReadyTimer = Timer.periodic(
+        const Duration(seconds: 1), (Timer t) => checkIfAllPlayersDone());
     //Check round number
     getRoundNumberFromRoom('rooms', 'id', widget.roomID, 'roundNumber')
         .then((fetchedRoundNumber) {
@@ -38,24 +44,33 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
     });
   }
 
-  void checkIfAllPlayersDone() {
-    // Simulate the process of checking if all players are done
-    Future.delayed(Duration(seconds: 5), () {
-      setState(() {
-        allPlayersDone = true;
-      });
-      // Navigate to the leaderboard screen if all players are done
-      if (allPlayersDone) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => LeaderboardScreen(
-              roomID: widget.roomID,
-            ),
-          ),
-        );
-      }
-    });
+  void checkIfAllPlayersDone() async {
+    allPlayersReady = await chatManager.areAllPlayersReady(widget.roomID);
+    if (allPlayersReady) {
+      globalConnections =
+          await chatManager.sortGlobalConnections('rooms', 'id', widget.roomID);
+      chatManager.setPlayerConnections(
+          roomID: widget.roomID,
+          playerID: widget.playerID,
+          connections: globalConnections);
+    }
+  }
+
+  @override
+  void dispose() {
+    playerReadyTimer?.cancel(); // Cancel the timer
+    super.dispose();
+  }
+
+  void navigateToChat() async {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LeaderboardScreen(
+          roomID: widget.roomID,
+        ),
+      ),
+    );
   }
 
   @override
@@ -119,20 +134,20 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                   // Show a list of players in the waiting room
                   // Display a message while waiting for other players
                   const Text(
-                    'Hang on while the others finish',
+                    'Waiting for players...',
                     style: TextStyle(
                       color: Color(0xFF445069),
                       fontSize: 16,
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  // Room code widget to display the room number
-                  RoomCodeWidget(
-                    roomID: widget.roomID,
-                  ),
-                  const SizedBox(height: 20),
                 ],
               ),
+            ),
+            Positioned(
+              left: 65,
+              right: 65,
+              bottom: 20,
+              child: RoomCodeWidget(roomID: widget.roomID),
             ),
           ],
         ),
@@ -149,7 +164,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
         .get();
 
     if (roomQuerySnapshot.docs.isNotEmpty) {
-      return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
+      return roomQuerySnapshot.docs.first.data()[documentField] ?? 0;
     } else {
       throw Exception('Room not found');
     }

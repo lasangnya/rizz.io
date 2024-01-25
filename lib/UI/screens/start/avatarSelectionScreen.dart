@@ -3,6 +3,8 @@ import 'package:rizz/UI/widgets/buttonTemplate.dart';
 import 'package:rizz/UI/widgets/profilePictureWidget.dart';
 
 class AvatarSelectionScreen extends StatefulWidget {
+  const AvatarSelectionScreen({super.key});
+
   @override
   _AvatarSelectionScreenState createState() => _AvatarSelectionScreenState();
 }

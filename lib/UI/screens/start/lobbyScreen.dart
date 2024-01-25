@@ -82,7 +82,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   // Method to start a countdown timer
   void startCountdown() {
-    Future.delayed(Duration(seconds: 1), () {
+    Future.delayed(const Duration(seconds: 1), () {
       if (countdown > 0) {
         setState(() {
           countdown--;

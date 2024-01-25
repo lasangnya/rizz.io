@@ -1,7 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
-import 'package:rizz/UI/screens/chatroom/powerupScreen.dart';
 import 'package:rizz/UI/screens/start/avatarSelectionScreen.dart';
 import 'package:rizz/UI/screens/start/lobbyScreen.dart';
 import 'package:rizz/UI/screens/start/roomConfigurationScreen.dart';
@@ -90,7 +89,7 @@ class _NameConfirmScreenState extends State<NameConfirmScreen> {
     final selectedAvatar = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AvatarSelectionScreen(),
+        builder: (context) => const AvatarSelectionScreen(),
       ),
     );
 

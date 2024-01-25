@@ -1,9 +1,6 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:password_generator/src/password_generator.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/db/roomCheck.dart';
-import 'package:rizz/screens/Room_screen.dart';
 
 class RoomCreate {
   static Future<String> createNewRoom({
@@ -14,7 +11,7 @@ class RoomCreate {
     final firestore = FirebaseFirestore.instance;
 
     // Generate a room code
-    final _passwordGenerator = PasswordGenerator(
+    final passwordGenerator = PasswordGenerator(
       length: 4,
       hasCapitalLetters: true,
       hasNumbers: true,
@@ -24,12 +21,12 @@ class RoomCreate {
 
     int countdownTime = countdownTimeCheck(selectedTimeLimit);
 
-    String roomID = _passwordGenerator.generatePassword();
+    String roomID = passwordGenerator.generatePassword();
     bool roomExist = await RoomChecker().isRoomExisting(roomID);
 
     // Keep generating new room IDs until a unique one is found
     while (roomExist) {
-      roomID = _passwordGenerator.generatePassword();
+      roomID = passwordGenerator.generatePassword();
       roomExist = await RoomChecker().isRoomExisting(roomID);
     }
 

@@ -45,7 +45,7 @@ class _ChatBoxState extends State<ChatBox> {
         future: _buildMessageListContent(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
             return Text('Error: ${snapshot.error}');
           } else {
@@ -76,7 +76,7 @@ class _ChatBoxState extends State<ChatBox> {
         if (snapshot.hasError) return Text('Error: ${snapshot.error}');
         switch (snapshot.connectionState) {
           case ConnectionState.waiting:
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           default:
             return ListView(
               children: snapshot.data!.docs.map((DocumentSnapshot document) {
@@ -100,17 +100,17 @@ class _ChatBoxState extends State<ChatBox> {
   // Widget to build the message input area.
   Widget _buildMessageInput() {
     return Padding(
-      padding: EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(8.0),
       child: Row(
         children: [
           Expanded(
             child: TextField(
               controller: _messageController, // Text input controller.
-              decoration: InputDecoration(labelText: 'Type a message'),
+              decoration: const InputDecoration(labelText: 'Type a message'),
             ),
           ),
           IconButton(
-            icon: Icon(Icons.send),
+            icon: const Icon(Icons.send),
             onPressed: () {
               _sendMessage(); // Send message when the send button is pressed.
             },

@@ -1,12 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 
 class CheckSelections {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Future<bool> isSenderInRounds({
     required String roomID,
-    required String selectioOwner,
+    required String selectionOwner,
     required String checkID,
     required List<int> rounds, // List of rounds to check
   }) async {
@@ -26,7 +25,7 @@ class CheckSelections {
       // Fetch the player document
       DocumentReference playerDocRef = roomQuery.docs.first.reference
           .collection('players')
-          .doc(selectioOwner);
+          .doc(selectionOwner);
 
       DocumentSnapshot playerDoc = await playerDocRef.get();
       Map<String, dynamic>? playerData =

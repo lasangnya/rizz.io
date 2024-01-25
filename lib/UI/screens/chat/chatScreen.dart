@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
 import 'package:rizz/UI/screens/chatroom/waitingRoomScreen.dart';
+import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/ActionButton.dart';
 import 'package:rizz/UI/widgets/ChatBubble.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rizz/db/chatManager.dart';
 import 'package:rizz/db/checkSelections.dart';
 import 'package:rizz/screens/timer.dart';
 
@@ -35,6 +36,7 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  ChatManager chatManager = ChatManager();
   Timer? _timer;
 
   late Future<DocumentSnapshot<Map<String, dynamic>>> _futureDocumentSnapshot;
@@ -59,9 +61,12 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
-
-    // Initialize your future variables in initState
-
+    chatManager = ChatManager();
+    //set sender and receiver ready state to false
+    chatManager.setPlayerReadyState(
+        roomID: widget.roomID, playerID: widget.senderID, ready: false);
+    chatManager.setPlayerReadyState(
+        roomID: widget.roomID, playerID: widget.receiverID, ready: false);
     // Get information about the chat room
     _futureDocumentSnapshot =
         getFutureDocumentSnapshotFromRef('rooms', 'id', widget.roomID);
@@ -182,7 +187,9 @@ class _ChatScreenState extends State<ChatScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (context) => LeaderboardScreen(roomID: widget.roomID)),
+        builder: (context) =>
+            WaitingRoomScreen(roomID: widget.roomID, playerID: widget.senderID),
+      ),
     );
   }
 
@@ -597,7 +604,7 @@ class _ChatScreenState extends State<ChatScreen> {
         .snapshots()
         .map((snapshot) {
       if (snapshot.docs.isNotEmpty) {
-        return snapshot.docs.first.data()?[documentField] ?? 0;
+        return snapshot.docs.first.data()[documentField] ?? 0;
       }
       return 0;
     });
@@ -614,7 +621,7 @@ class _ChatScreenState extends State<ChatScreen> {
         .get();
 
     if (roomQuerySnapshot.docs.isNotEmpty) {
-      return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
+      return roomQuerySnapshot.docs.first.data()[documentField] ?? 0;
     } else {
       throw Exception('Room not found');
     }
@@ -629,7 +636,7 @@ class _ChatScreenState extends State<ChatScreen> {
         .get();
 
     if (roomQuerySnapshot.docs.isNotEmpty) {
-      return roomQuerySnapshot.docs.first.data()?[documentField] ?? 0;
+      return roomQuerySnapshot.docs.first.data()[documentField] ?? 0;
     } else {
       throw Exception('Player not found');
     }
@@ -683,7 +690,7 @@ class _ChatScreenState extends State<ChatScreen> {
     //TODO// Check if the receiver is in sender's selected list.
     bool isSenderInROunds = await CheckSelections().isSenderInRounds(
         roomID: widget.roomID,
-        selectioOwner: widget.senderID,
+        selectionOwner: widget.senderID,
         checkID: widget.receiverID,
         rounds: [1]);
     //if so to the below
@@ -716,7 +723,7 @@ class _ChatScreenState extends State<ChatScreen> {
     //if so to the below
     bool isSenderInROunds = await CheckSelections().isSenderInRounds(
         roomID: widget.roomID,
-        selectioOwner: widget.receiverID,
+        selectionOwner: widget.receiverID,
         checkID: widget.senderID,
         rounds: [1, 2]);
 

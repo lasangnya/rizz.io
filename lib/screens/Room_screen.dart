@@ -1,6 +1,5 @@
 
 import 'package:flutter/material.dart';
-import 'package:password_generator/src/password_generator.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class RoomScreen extends StatelessWidget {
@@ -50,7 +49,7 @@ class RoomScreen extends StatelessWidget {
       stream: myRoom.snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return CircularProgressIndicator();
+          return const CircularProgressIndicator();
         }
 
         if (snapshot.hasError) {
@@ -94,7 +93,7 @@ class RoomScreen extends StatelessWidget {
     stream: myRoom.snapshots(),
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
-        return CircularProgressIndicator();
+        return const CircularProgressIndicator();
       }
 
       if (snapshot.hasError) {
