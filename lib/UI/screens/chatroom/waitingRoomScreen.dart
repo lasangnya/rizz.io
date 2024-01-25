@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/chat/chatScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
@@ -28,6 +29,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   late int roundNumber = 1; //set temperory number for smooth operation
   Timer? playerReadyTimer;
   List<String> globalConnections = [];
+  late String senderID;
   late String receiverID;
 
   @override
@@ -48,54 +50,53 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   void checkIfAllPlayersDone() async {
     allPlayersReady = await chatManager.areAllPlayersReady(widget.roomID);
     if (allPlayersReady) {
-      dispose();
+      if (kDebugMode) {
+        print(allPlayersReady);
+      }
+      cancelTimer();
       globalConnections =
           await chatManager.sortGlobalConnections('rooms', 'id', widget.roomID);
       chatManager.setPlayerConnections(
           roomID: widget.roomID,
           playerID: widget.playerID,
           connections: globalConnections);
+      //navigateToChat();
     }
   }
 
-  @override
-  void dispose() {
+  void cancelTimer() {
     playerReadyTimer?.cancel(); // Cancel the timer
-    super.dispose();
   }
 
-  void navigateToChat() async {
-    //get the reciever ID and push to chatScreen
-    /*receiverID = (await chatManager.getPreferredConnection(
-        roomID: widget.roomID, playerID: widget.playerID))!;*/
-
+  Future<void> navigateToChat() async {
     // Retrieve the first connection
-    late List<String> localConnetions;
-    late String senderID;
-    late String receiverID;
+    List<String> localConnections =
+    await chatManager.getPlayerConnections(roomID: widget.roomID, playerID: widget.playerID);
 
-    chatManager
-        .getPlayerConnections(roomID: widget.roomID, playerID: widget.playerID)
-        .then((value) async {
-      setState(() {
-        localConnetions = value;
-      });
+    setState(() {
+      if (kDebugMode) {
+        print(localConnections);
+      }
 
-      String firstConnection = localConnetions.first;
+      if (localConnections.isNotEmpty) {
+        String firstConnection = localConnections.first;
 
-      // Split the connection into senderID and receiverID
-      List<String> ids = firstConnection.split('_');
-      senderID = ids[0];
-      receiverID = ids[1];
+        // Split the connection into senderID and receiverID
+        List<String> ids = firstConnection.split('_');
+        senderID = ids[0];
+        receiverID = ids[1];
+      }
     });
 
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (context) => ChatScreen(
-              roomID: widget.roomID,
-              senderID: senderID,
-              receiverID: receiverID)),
+        builder: (context) => ChatScreen(
+          roomID: widget.roomID,
+          senderID: senderID,
+          receiverID: receiverID,
+        ),
+      ),
     );
   }
 
