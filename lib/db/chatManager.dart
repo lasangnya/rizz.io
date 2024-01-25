@@ -238,7 +238,7 @@ class ChatManager {
     }
   }
 
-  Future<String?> getPreferredConnection({
+  /* Future<String?> getPreferredConnection({
     required String roomID,
     required String playerID,
   }) async {
@@ -322,5 +322,5 @@ class ChatManager {
       }
       return false;
     }
-  }
+  }*/
 }

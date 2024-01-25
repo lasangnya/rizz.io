@@ -48,6 +48,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   void checkIfAllPlayersDone() async {
     allPlayersReady = await chatManager.areAllPlayersReady(widget.roomID);
     if (allPlayersReady) {
+      dispose();
       globalConnections =
           await chatManager.sortGlobalConnections('rooms', 'id', widget.roomID);
       chatManager.setPlayerConnections(
@@ -68,12 +69,32 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
     /*receiverID = (await chatManager.getPreferredConnection(
         roomID: widget.roomID, playerID: widget.playerID))!;*/
 
+    // Retrieve the first connection
+    late List<String> localConnetions;
+    late String senderID;
+    late String receiverID;
+
+    chatManager
+        .getPlayerConnections(roomID: widget.roomID, playerID: widget.playerID)
+        .then((value) async {
+      setState(() {
+        localConnetions = value;
+      });
+
+      String firstConnection = localConnetions.first;
+
+      // Split the connection into senderID and receiverID
+      List<String> ids = firstConnection.split('_');
+      senderID = ids[0];
+      receiverID = ids[1];
+    });
+
     Navigator.push(
       context,
       MaterialPageRoute(
           builder: (context) => ChatScreen(
               roomID: widget.roomID,
-              senderID: widget.playerID,
+              senderID: senderID,
               receiverID: receiverID)),
     );
   }
