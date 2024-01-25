@@ -152,7 +152,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 int currentPlayers = currentPlayersSnapshot.data!;
                 int remainingPlayers = maxPlayers - currentPlayers;
 
-                if (currentPlayers >= 4) {
+                if (currentPlayers >= 2) {
                   isButtonEnabled = true; // Enable the 'Next' button
                 }
 

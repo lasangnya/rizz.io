@@ -187,8 +187,7 @@ class _ChatScreenState extends State<ChatScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            WaitingRoomScreen(roomID: widget.roomID, playerID: widget.senderID),
+        builder: (context) => LeaderboardScreen(roomID: widget.roomID),
       ),
     );
   }
