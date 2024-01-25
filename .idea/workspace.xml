@@ -9,12 +9,9 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Initial Commit After Merge">
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" afterDir="false" />
+    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Merge branch&#10;* added chatManager&#10;* TODO : Extract suitable receiverID and playerID&#10;         Add necessary methods in chatManager&#10;         Call those methods in the waitingRoom&#10;         push necessary chats&#10;&#10;Player ready state set to false when chat initiates.">
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chatroom/chatRoomScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chatroom/chatRoomScreen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/db/addPlayertoRoom.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/db/addPlayertoRoom.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -132,7 +129,21 @@
       <option name="project" value="LOCAL" />
       <updated>1705796016319</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="* Created Chat Manager&#10;* TODO : Extract receiverIDs from senderID local connection and initiate chats in the waitingRoom.">
+      <created>1706173722250</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1706173722250</updated>
+    </task>
+    <task id="LOCAL-00009" summary="Merge branch&#10;* added chatManager&#10;* TODO : Extract suitable receiverID and playerID&#10;         Add necessary methods in chatManager&#10;         Call those methods in the waitingRoom&#10;         push necessary chats&#10;&#10;Player ready state set to false when chat initiates.">
+      <created>1706176079319</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1706176079319</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -161,6 +172,8 @@
     <MESSAGE value="* Completed lobbyScreen.dart.&#10;* Added player points in charRoom" />
     <MESSAGE value="* Improved leaderboardScreen.dart&#10;* Improved RoomCodeWidget.dart&#10;* Added Navigation to 'Reject' button for test purposes" />
     <MESSAGE value="*2 popwerups implemented (50%)&#10;*Timer implemented in the chatScreen.dart&#10;*Initiated round numbering&#10;*Issue fixes in chat Scrolling in chatScreen.dart" />
-    <option name="LAST_COMMIT_MESSAGE" value="*2 popwerups implemented (50%)&#10;*Timer implemented in the chatScreen.dart&#10;*Initiated round numbering&#10;*Issue fixes in chat Scrolling in chatScreen.dart" />
+    <MESSAGE value="* Created Chat Manager&#10;* TODO : Extract receiverIDs from senderID local connection and initiate chats in the waitingRoom." />
+    <MESSAGE value="Merge branch&#10;* added chatManager&#10;* TODO : Extract suitable receiverID and playerID&#10;         Add necessary methods in chatManager&#10;         Call those methods in the waitingRoom&#10;         push necessary chats&#10;&#10;Player ready state set to false when chat initiates." />
+    <option name="LAST_COMMIT_MESSAGE" value="Merge branch&#10;* added chatManager&#10;* TODO : Extract suitable receiverID and playerID&#10;         Add necessary methods in chatManager&#10;         Call those methods in the waitingRoom&#10;         push necessary chats&#10;&#10;Player ready state set to false when chat initiates." />
   </component>
 </project>

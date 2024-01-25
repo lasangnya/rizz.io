@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:rizz/UI/screens/chat/chatScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
-import 'package:rizz/UI/screens/leaderboard/leaderboardScreen.dart';
 import 'package:rizz/db/chatManager.dart';
 
 /// WaitingRoomScreen displays a waiting room for players between rounds.
@@ -28,6 +28,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   late int roundNumber = 1; //set temperory number for smooth operation
   Timer? playerReadyTimer;
   List<String> globalConnections = [];
+  late String receiverID;
 
   @override
   void initState() {
@@ -63,13 +64,17 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   }
 
   void navigateToChat() async {
+    //get the reciever ID and push to chatScreen
+    /*receiverID = (await chatManager.getPreferredConnection(
+        roomID: widget.roomID, playerID: widget.playerID))!;*/
+
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => LeaderboardScreen(
-          roomID: widget.roomID,
-        ),
-      ),
+          builder: (context) => ChatScreen(
+              roomID: widget.roomID,
+              senderID: widget.playerID,
+              receiverID: receiverID)),
     );
   }
 
