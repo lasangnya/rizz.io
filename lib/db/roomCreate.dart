@@ -40,6 +40,7 @@ class RoomCreate {
         'rounds': selectedNumberOfRounds,
         'timestamp': FieldValue.serverTimestamp(),
         'roundNumber': 1,
+        'roundCommenced': false,
       });
     } catch (e) {
       print('Error adding room to Firestore: $e');

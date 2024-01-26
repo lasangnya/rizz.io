@@ -183,7 +183,10 @@ class _ChatScreenState extends State<ChatScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => LeaderboardScreen(roomID: widget.roomID),
+        builder: (context) => LeaderboardScreen(
+          roomID: widget.roomID,
+          playerID: widget.senderID,
+        ),
       ),
     );
   }
@@ -302,7 +305,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                   context,
                                   MaterialPageRoute(
                                       builder: (context) => LeaderboardScreen(
-                                          roomID: widget.roomID)),
+                                            roomID: widget.roomID,
+                                            playerID: widget.senderID,
+                                          )),
                                 );
                               },
                             ),

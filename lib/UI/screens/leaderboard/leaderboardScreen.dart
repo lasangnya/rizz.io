@@ -1,15 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:rizz/UI/screens/chatroom/chatRoomScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
+import 'package:rizz/UI/widgets/buttonTemplateNarrow.dart';
 import 'package:rizz/UI/widgets/rankIndicatorWidget.dart';
 
 /// LeaderboardScreen displays the ranking of players based on their performance.
 
 class LeaderboardScreen extends StatefulWidget {
   final String roomID;
+  final String playerID;
 
-  const LeaderboardScreen({Key? key, required this.roomID}) : super(key: key);
+  const LeaderboardScreen({
+    Key? key,
+    required this.roomID,
+    required this.playerID,
+  }) : super(key: key);
 
   @override
   _LeaderboardScreenState createState() => _LeaderboardScreenState();
@@ -162,16 +169,50 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       },
                     ),
                   ),
-                  // ... other widgets ...
                 ],
               ),
             ),
             Positioned(
-              left: 65,
-              right: 65,
-              bottom: 20,
-              child: RoomCodeWidget(roomID: widget.roomID),
-            ),
+                left: 65,
+                right: 65,
+                bottom: 20,
+                child: Column(children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      buttonTemplateNarrow(
+                        text: "Restart",
+                        color: const Color(0xFFFFFFFF),
+                        textColor: const Color(0xFF445069),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const startScreen()),
+                          );
+                        },
+                      ),
+                      buttonTemplateNarrow(
+                        text: "Continue",
+                        color: const Color(0xFFAC87C5),
+                        textColor: const Color(0xFFFFFFFF),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => ChatRoomScreen(
+                                    playerID: widget.playerID,
+                                    roomID: widget.roomID)),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  RoomCodeWidget(roomID: widget.roomID),
+                ])),
           ],
         ),
       ),
