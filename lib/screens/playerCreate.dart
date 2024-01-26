@@ -37,7 +37,7 @@ class PlayerCreateHandler {
         'id': playerID, // Storing the generated player ID.
         'name': playerName, // Storing the concatenated player name.
         'avatarID': avatarID,
-        'powerup': random.nextInt(2) + 1, // generate either 1 or 2 random.
+        'powerup': random.nextInt(4) + 1, // generate either 1 or 2 random.
         'points': 0,
         'rejects': 0,
         'timestamp':
