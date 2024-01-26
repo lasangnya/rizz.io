@@ -1,10 +1,11 @@
 import 'dart:async';
+import 'dart:ffi';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:rizz/UI/screens/chatroom/waitingRoomScreen.dart';
 import 'package:rizz/UI/screens/chat/chatScreen.dart';
+import 'package:rizz/UI/screens/chatroom/waitingRoomScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/stateful_widgets/playerGridItem.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
@@ -125,8 +126,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => ChatScreen(roomID: widget.roomID, senderID: widget.playerID, receiverID: selectedPlayers.first)
-        ),
+            builder: (context) => ChatScreen(
+                roomID: widget.roomID,
+                senderID: widget.playerID,
+                receiverID: selectedPlayers.first)),
       );
     }
   }

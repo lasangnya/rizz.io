@@ -29,6 +29,21 @@ class _LobbyScreenState extends State<LobbyScreen> {
   void initState() {
     super.initState();
     _fetchPlayerIDs(); // Fetch player IDs when the screen initializes
+
+    roundCommencedListener(widget.roomID).listen((roundCommenced) {
+      if (roundCommenced) {
+        Navigator.pushReplacement(
+          // Navigate to the PowerupScreen if roundCommenced is true
+          context,
+          MaterialPageRoute(
+            builder: (context) => PowerupScreen(
+              playerID: widget.playerID,
+              roomID: widget.roomID,
+            ),
+          ),
+        );
+      }
+    });
   }
 
   // Method to fetch the IDs of the players in the room
@@ -89,6 +104,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         });
         startCountdown(); // Recursive call to continue the countdown
       } else {
+        setRoundCommencedState(widget.roomID);
         Navigator.pushReplacement(
           // Navigate to the PowerupScreen after countdown
           context,
@@ -152,7 +168,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 int currentPlayers = currentPlayersSnapshot.data!;
                 int remainingPlayers = maxPlayers - currentPlayers;
 
-                if (currentPlayers >= 2) {
+                if (currentPlayers >= 1) {
                   isButtonEnabled = true; // Enable the 'Next' button
                 }
 
@@ -235,6 +251,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             textColor: const Color(0xFF445069),
                             onPressed: () {
                               if (isButtonEnabled) {
+                                setRoundCommencedState(widget.roomID);
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -284,5 +301,56 @@ class _LobbyScreenState extends State<LobbyScreen> {
         ],
       ),
     );
+  }
+
+  // Stream to get the maximum allowed players for the room
+  Stream<bool> roundCommencedListener(String roomID) {
+    return FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: roomID)
+        .limit(1)
+        .snapshots()
+        .map((snapshot) {
+      if (snapshot.docs.isNotEmpty) {
+        return snapshot.docs.first.data()['roundCommenced'] ?? false;
+      } else {
+        return false;
+      }
+    });
+  }
+
+  // method to write commenced state
+  void setRoundCommencedState(String roomID) async {
+    // Perform a one-time query to get the document reference
+    var querySnapshot = await FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: roomID)
+        .limit(1)
+        .get();
+
+    // Check if the document exists before trying to update
+    if (querySnapshot.docs.isNotEmpty) {
+      DocumentReference roomDocRef = querySnapshot.docs.first.reference;
+      // Perform the update on the document
+      roomDocRef.update({'roundCommenced': true}).then((_) {
+        print('Round commenced state set to true');
+      }).catchError((error) {
+        print('Failed to set round commenced state: $error');
+        // Handle the error, maybe show a snackbar
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to set round commenced state: $error'),
+          ),
+        );
+      });
+    } else {
+      print('No such room found to set round commenced state');
+      // Handle the situation, maybe show a snackbar
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No such room found to set round commenced state'),
+        ),
+      );
+    }
   }
 }
