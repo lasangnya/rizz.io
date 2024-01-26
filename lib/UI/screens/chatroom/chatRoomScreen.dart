@@ -123,7 +123,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           playerID: widget.playerID,
           selectedPlayers: selectedPlayers,
           roundNumber: roundNumber);
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
             builder: (context) => ChatScreen(
@@ -152,6 +152,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               id != widget.playerID) //exclude the current player from the list
           .toList();
     });
+  }
+
+  @override
+  void dispose() {
+    // Cancel the timer when the screen is disposed to prevent memory leaks
+    _timer?.cancel();
+    super.dispose();
   }
 
   @override

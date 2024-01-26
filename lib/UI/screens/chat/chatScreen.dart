@@ -73,17 +73,17 @@ class _ChatScreenState extends State<ChatScreen> {
     });
 
     //keep listening to the room commenced state
-    roundCommencedListener(widget.roomID).listen((roundCommenced) {
+    /*roundCommencedListener(widget.roomID).listen((roundCommenced) {
       if (roundCommenced == false) {
         Navigator.pushReplacement(
-          // Navigate to the PowerupScreen if roundCommenced is true
+          // Navigate to theleaderboard screen if roundCommenced is false
           context,
           MaterialPageRoute(
               builder: (context) => LeaderboardScreen(
                   roomID: widget.roomID, playerID: widget.senderID)),
         );
       }
-    });
+    });*/
 
     // get realtime information for the player score floating widgets
 
@@ -673,7 +673,7 @@ class _ChatScreenState extends State<ChatScreen> {
       // Handle the case where no documents match the query
       print('No documents found for the specified query.');
     }
-    setRoundCommencedState(widget.roomID, false);
+    //setRoundCommencedState(widget.roomID, false);
   }
 
 //loading animation
@@ -802,7 +802,7 @@ class _ChatScreenState extends State<ChatScreen> {
   ////////////////////////////////////////////////////////////===powerup related
   ///
   ///round commencement listeners
-  Stream<bool> roundCommencedListener(String roomID) {
+  /*Stream<bool> roundCommencedListener(String roomID) {
     return FirebaseFirestore.instance
         .collection('rooms')
         .where('id', isEqualTo: roomID)
@@ -847,5 +847,5 @@ class _ChatScreenState extends State<ChatScreen> {
         content: Text('No such room found to set round commenced state'),
       );
     }
-  }
+  }*/
 }
