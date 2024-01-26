@@ -160,6 +160,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   /// Handles the action when the 'Reject' button is pressed
   void _handleReject() {
+    // Powerup conditions for receiver
     if (receiverPowerupID == 1) {
       modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', -2);
     }
@@ -168,6 +169,7 @@ class _ChatScreenState extends State<ChatScreen> {
       modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 1);
     }
 
+    // Powerup conditions for sender
     if (senderPowerupID == 1) {
       modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', -2);
     }
