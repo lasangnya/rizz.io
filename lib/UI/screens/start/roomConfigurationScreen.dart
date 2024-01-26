@@ -24,7 +24,7 @@ class RoomConfigurationScreen extends StatefulWidget {
 
 class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
   // Default selected values for room configuration
-  String selectedNumberOfPlayers = '4';
+  String selectedNumberOfPlayers = '2';
   String selectedTimeLimit = '30 Seconds';
   String selectedNumberOfRounds = '1';
 
@@ -34,7 +34,7 @@ class _RoomConfigurationScreenState extends State<RoomConfigurationScreen> {
       AddPlayertoRoom(); // Instantiate AddPlayertoRoom
 
   // Options available for each setting
-  final List<String> _numberOfPlayersOptions = ['4', '5', '6', '7', '8'];
+  final List<String> _numberOfPlayersOptions = ['2','4', '5', '6', '7', '8'];
   final List<String> _timeLimitOptions = [
     '30 Seconds',
     '60 Seconds',

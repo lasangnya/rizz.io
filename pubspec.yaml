@@ -43,6 +43,8 @@ dependencies:
   circular_countdown_timer: ^0.2.3
   rxdart: ^0.27.7
   audioplayers : ^5.2.1
+  flutter_native_splash : ^2.3.7
+
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +74,7 @@ flutter:
     - lib/assets/images/arrownextgray.png
     - lib/assets/images/copy.png
     - lib/assets/images/share.png
+    - lib/assets/images/MAD Project Gray.png
     - lib/assets/profilepictures/dp1.png
     - lib/assets/profilepictures/dp2.png
     - lib/assets/profilepictures/dp3.png
@@ -80,8 +83,11 @@ flutter:
     - lib/assets/profilepictures/dp6.png
     - lib/assets/profilepictures/dp7.png
     - lib/assets/profilepictures/dp8.png
-
-
+    - android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+    - android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+    - android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+    - android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+    - android/app/src/main/res/mipmap-mdpi/ic_launcher.png
 
 
   # To add assets to your application, add an assets section, like this:

@@ -72,7 +72,18 @@ class _ChatScreenState extends State<ChatScreen> {
       });
     });
 
-
+    //keep listening to the room commenced state
+    roundCommencedListener(widget.roomID).listen((roundCommenced) {
+      if (roundCommenced == false) {
+        Navigator.pushReplacement(
+          // Navigate to the PowerupScreen if roundCommenced is true
+          context,
+          MaterialPageRoute(
+              builder: (context) => LeaderboardScreen(
+                  roomID: widget.roomID, playerID: widget.senderID)),
+        );
+      }
+    });
 
     // get realtime information for the player score floating widgets
 
@@ -82,15 +93,16 @@ class _ChatScreenState extends State<ChatScreen> {
         getPlayerPointsStream('players', 'id', widget.receiverID, 'points');
 
     // Set up listeners to update sender and receiver
-    getPlayerNameFromRef('players', 'id', widget.senderID, 'name').then((value) {
+    getPlayerNameFromRef('players', 'id', widget.senderID, 'name')
+        .then((value) {
       setState(() {
         _senderName = value;
       });
     });
 
-
     // Set up listeners to update receiver
-    getPlayerNameFromRef('players', 'id', widget.receiverID, 'name').then((value) {
+    getPlayerNameFromRef('players', 'id', widget.receiverID, 'name')
+        .then((value) {
       setState(() {
         _receiverName = value;
       });
@@ -133,27 +145,30 @@ class _ChatScreenState extends State<ChatScreen> {
   /// Handles the action when the 'Heart' button is pressed
   void _handleHeart() {
     // Powerup conditions for receiver
-    if(receiverPowerupID == 3){
+    if (receiverPowerupID == 3) {
       modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 1);
-      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 2);
-    }
-    else if(receiverPowerupID == 4){
-      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 1);
+      modifyPlayerPointsFromRef(
+          'players', 'id', widget.receiverID, 'points', 2);
+    } else if (receiverPowerupID == 4) {
+      modifyPlayerPointsFromRef(
+          'players', 'id', widget.receiverID, 'points', 1);
     }
 
     // Powerup conditions for sender
-    if(senderPowerupID == 3){
+    if (senderPowerupID == 3) {
       modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 2);
-      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 1);
-    }
-    else if(senderPowerupID == 4){
+      modifyPlayerPointsFromRef(
+          'players', 'id', widget.receiverID, 'points', 1);
+    } else if (senderPowerupID == 4) {
       modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 1);
     }
 
     // Common conditions for both sender and receiver
-    if((senderPowerupID != 3 || senderPowerupID != 4) && (receiverPowerupID != 3 || receiverPowerupID != 4)){
+    if ((senderPowerupID != 3 || senderPowerupID != 4) &&
+        (receiverPowerupID != 3 || receiverPowerupID != 4)) {
       modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 1);
-      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 1);
+      modifyPlayerPointsFromRef(
+          'players', 'id', widget.receiverID, 'points', 1);
     }
     _scrollToBottom();
   }
@@ -163,23 +178,23 @@ class _ChatScreenState extends State<ChatScreen> {
     // Powerup conditions for receiver
     if (receiverPowerupID == 1) {
       modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', -2);
-    }
-    else if (receiverPowerupID == 2){
+    } else if (receiverPowerupID == 2) {
       modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', -1);
-      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 1);
+      modifyPlayerPointsFromRef(
+          'players', 'id', widget.receiverID, 'points', 1);
     }
 
     // Powerup conditions for sender
     if (senderPowerupID == 1) {
-      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', -2);
-    }
-    else if (senderPowerupID == 2){
-      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', -1);
+      modifyPlayerPointsFromRef(
+          'players', 'id', widget.receiverID, 'points', -2);
+    } else if (senderPowerupID == 2) {
+      modifyPlayerPointsFromRef(
+          'players', 'id', widget.receiverID, 'points', -1);
       modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 1);
     }
     //Increment reject points in the databse
     //handleRejectPoints('players', 'id', widget.receiverID, 'rejects');
-
 
     // // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
     Navigator.push(
@@ -562,8 +577,8 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // Function to increase player points from Firestore.
-  Future<void> modifyPlayerPointsFromRef(
-      String ref, String field, String value, String documentField, int increaseAmount) async {
+  Future<void> modifyPlayerPointsFromRef(String ref, String field, String value,
+      String documentField, int increaseAmount) async {
     CollectionReference<Map<String, dynamic>> collectionRef =
         FirebaseFirestore.instance.collection(ref);
 
@@ -658,6 +673,7 @@ class _ChatScreenState extends State<ChatScreen> {
       // Handle the case where no documents match the query
       print('No documents found for the specified query.');
     }
+    setRoundCommencedState(widget.roomID, false);
   }
 
 //loading animation
@@ -782,5 +798,54 @@ class _ChatScreenState extends State<ChatScreen> {
       print('No documents found for the specified query.');
     }
   }
+
   ////////////////////////////////////////////////////////////===powerup related
+  ///
+  ///round commencement listeners
+  Stream<bool> roundCommencedListener(String roomID) {
+    return FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: roomID)
+        .limit(1)
+        .snapshots()
+        .map((snapshot) {
+      if (snapshot.docs.isNotEmpty) {
+        return snapshot.docs.first.data()['roundCommenced'] ?? false;
+      } else {
+        return false;
+      }
+    });
+  }
+
+  // method to write commenced state
+  void setRoundCommencedState(String roomID, bool state) async {
+    // Perform a one-time query to get the document reference
+    var querySnapshot = await FirebaseFirestore.instance
+        .collection('rooms')
+        .where('id', isEqualTo: roomID)
+        .limit(1)
+        .get();
+
+    // Check if the document exists before trying to update
+    if (querySnapshot.docs.isNotEmpty) {
+      DocumentReference roomDocRef = querySnapshot.docs.first.reference;
+      // Perform the update on the document
+      roomDocRef.update({'roundCommenced': state}).then((_) {
+        print('Round commenced state set to true');
+      }).catchError((error) {
+        print('Failed to set round commenced state: $error');
+        // Handle the error
+        SnackBar(
+          content: Text('Failed to set round commenced state: $error'),
+        );
+      });
+    } else {
+      print('No such room found to set round commenced state');
+      // Handle the situation
+
+      const SnackBar(
+        content: Text('No such room found to set round commenced state'),
+      );
+    }
+  }
 }

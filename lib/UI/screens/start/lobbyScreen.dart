@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/UI/screens/chatroom/powerupScreen.dart';
@@ -24,14 +26,20 @@ class _LobbyScreenState extends State<LobbyScreen> {
   bool isButtonEnabled = false; // Track if the 'Next' button should be enabled
 
   DateTime? lastPressed;
+  Timer? playerIDUpdateTimer;
 
   @override
   void initState() {
     super.initState();
     _fetchPlayerIDs(); // Fetch player IDs when the screen initializes
 
+    // Start the timer when the screen initializes
+    playerIDUpdateTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+      _fetchPlayerIDs();
+    });
+
     roundCommencedListener(widget.roomID).listen((roundCommenced) {
-      if (roundCommenced) {
+      if (roundCommenced == true) {
         Navigator.pushReplacement(
           // Navigate to the PowerupScreen if roundCommenced is true
           context,
@@ -59,6 +67,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
       var playersSnapshot = await roomDoc.reference.collection('players').get();
       return playersSnapshot.docs.map((doc) => doc.id).toList();
     });
+  }
+
+  @override
+  void dispose() {
+    // Cancel the timer when the screen is disposed to prevent memory leaks
+    playerIDUpdateTimer?.cancel();
+    super.dispose();
   }
 
   // Stream to get the maximum allowed players for the room
@@ -104,7 +119,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         });
         startCountdown(); // Recursive call to continue the countdown
       } else {
-        setRoundCommencedState(widget.roomID);
+        setRoundCommencedState(widget.roomID, true);
         Navigator.pushReplacement(
           // Navigate to the PowerupScreen after countdown
           context,
@@ -251,7 +266,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             textColor: const Color(0xFF445069),
                             onPressed: () {
                               if (isButtonEnabled) {
-                                setRoundCommencedState(widget.roomID);
+                                setRoundCommencedState(widget.roomID, true);
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -303,7 +318,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
     );
   }
 
-  // Stream to get the maximum allowed players for the room
+  // Stream listen to the round commencement state of the room
   Stream<bool> roundCommencedListener(String roomID) {
     return FirebaseFirestore.instance
         .collection('rooms')
@@ -320,7 +335,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }
 
   // method to write commenced state
-  void setRoundCommencedState(String roomID) async {
+  void setRoundCommencedState(String roomID, bool state) async {
     // Perform a one-time query to get the document reference
     var querySnapshot = await FirebaseFirestore.instance
         .collection('rooms')
@@ -332,24 +347,21 @@ class _LobbyScreenState extends State<LobbyScreen> {
     if (querySnapshot.docs.isNotEmpty) {
       DocumentReference roomDocRef = querySnapshot.docs.first.reference;
       // Perform the update on the document
-      roomDocRef.update({'roundCommenced': true}).then((_) {
+      roomDocRef.update({'roundCommenced': state}).then((_) {
         print('Round commenced state set to true');
       }).catchError((error) {
         print('Failed to set round commenced state: $error');
-        // Handle the error, maybe show a snackbar
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to set round commenced state: $error'),
-          ),
+        // Handle the error
+        SnackBar(
+          content: Text('Failed to set round commenced state: $error'),
         );
       });
     } else {
       print('No such room found to set round commenced state');
-      // Handle the situation, maybe show a snackbar
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('No such room found to set round commenced state'),
-        ),
+      // Handle the situation
+
+      const SnackBar(
+        content: Text('No such room found to set round commenced state'),
       );
     }
   }

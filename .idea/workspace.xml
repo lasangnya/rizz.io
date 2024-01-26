@@ -9,7 +9,16 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Merge branch&#10;* added chatManager&#10;* TODO : Extract suitable receiverID and playerID&#10;         Add necessary methods in chatManager&#10;         Call those methods in the waitingRoom&#10;         push necessary chats&#10;&#10;Player ready state set to false when chat initiates." />
+    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Merge branch&#10;* added chatManager&#10;* TODO : Extract suitable receiverID and playerID&#10;         Add necessary methods in chatManager&#10;         Call those methods in the waitingRoom&#10;         push necessary chats&#10;&#10;Player ready state set to false when chat initiates.">
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/app/src/main/res/mipmap-mdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/screens/start/lobbyScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/start/lobbyScreen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/screens/start/roomConfigurationScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/start/roomConfigurationScreen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/widgets/RoomCodeWidget.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/widgets/RoomCodeWidget.dart" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -53,6 +62,7 @@
     &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
     &quot;io.flutter.reload.alreadyRun&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;E:/Course Files_Uni Bremen/Mobile App Development/Backup/02&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;flutter.settings&quot;,
     &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;
   }
 }</component>
