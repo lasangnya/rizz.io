@@ -41,14 +41,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   late Future<DocumentSnapshot<Map<String, dynamic>>> _futureDocumentSnapshot;
   late String _documentID;
-  late Future<String> _futureSenderName;
-  late Future<String> _futureReceiverName;
   late String _senderName;
   late String _receiverName;
-  late Future<int> _futureSenderPoints;
-  late Future<int> _futureReceiverPoints;
-  late int _senderPoints;
-  late int _receiverPoints;
   late Stream<int> _senderPointsStream;
   late Stream<int> _receiverPointsStream;
   late int roundNumber = 0;
@@ -78,15 +72,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
     });
 
-    // Get information about the Sender and the the Receiver
-    _futureSenderName =
-        getPlayerNameFromRef('players', 'id', widget.senderID, 'name');
-    _futureSenderPoints =
-        getPlayerPointsFromRef('players', 'id', widget.senderID, 'points');
-    _futureReceiverName =
-        getPlayerNameFromRef('players', 'id', widget.receiverID, 'name');
-    _futureReceiverPoints =
-        getPlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
+
 
     // get realtime information for the player score floating widgets
 
@@ -96,33 +82,17 @@ class _ChatScreenState extends State<ChatScreen> {
         getPlayerPointsStream('players', 'id', widget.receiverID, 'points');
 
     // Set up listeners to update sender and receiver
-    _futureSenderName.then((value) {
+    getPlayerNameFromRef('players', 'id', widget.senderID, 'name').then((value) {
       setState(() {
         _senderName = value;
       });
     });
 
-    _futureSenderPoints.then((value) {
-      setState(() {
-        _senderPoints = value;
-        if (kDebugMode) {
-          print(_senderPoints);
-        }
-      });
-    });
 
     // Set up listeners to update receiver
-    _futureReceiverName.then((value) {
+    getPlayerNameFromRef('players', 'id', widget.receiverID, 'name').then((value) {
       setState(() {
         _receiverName = value;
-      });
-    });
-    _futureReceiverPoints.then((value) {
-      setState(() {
-        _receiverPoints = value;
-        if (kDebugMode) {
-          print(_receiverPoints);
-        }
       });
     });
 
@@ -156,21 +126,34 @@ class _ChatScreenState extends State<ChatScreen> {
 
     //check for reckless lover powerup
     if (senderPowerupID == 2) {
-      checkAndHandleRecklessLover('player', 'id', widget.receiverID, 'points');
+      //checkAndHandleRecklessLover('player', 'id', widget.receiverID, 'points');
     }
   }
 
   /// Handles the action when the 'Heart' button is pressed
   void _handleHeart() {
-    increasePlayerPointsFromRef('players', 'id', widget.senderID, 'points');
-    _futureSenderPoints =
-        getPlayerPointsFromRef('players', 'id', widget.senderID, 'points');
-    increasePlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
-    _futureReceiverPoints =
-        getPlayerPointsFromRef('players', 'id', widget.receiverID, 'points');
-    if (kDebugMode) {
-      //print(_senderPoints);
-      //print(_receiverPoints);
+    // Powerup conditions for receiver
+    if(receiverPowerupID == 3){
+      modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 1);
+      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 2);
+    }
+    else if(receiverPowerupID == 4){
+      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 1);
+    }
+
+    // Powerup conditions for sender
+    if(senderPowerupID == 3){
+      modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 2);
+      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 1);
+    }
+    else if(senderPowerupID == 4){
+      modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 1);
+    }
+
+    // Common conditions for both sender and receiver
+    if((senderPowerupID != 3 || senderPowerupID != 4) && (receiverPowerupID != 3 || receiverPowerupID != 4)){
+      modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 1);
+      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 1);
     }
     _scrollToBottom();
   }
@@ -178,10 +161,23 @@ class _ChatScreenState extends State<ChatScreen> {
   /// Handles the action when the 'Reject' button is pressed
   void _handleReject() {
     if (receiverPowerupID == 1) {
-      checkAndHandlePsychic('players', 'id', widget.senderID, 'points');
+      modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', -2);
+    }
+    else if (receiverPowerupID == 2){
+      modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', -1);
+      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', 1);
+    }
+
+    if (senderPowerupID == 1) {
+      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', -2);
+    }
+    else if (senderPowerupID == 2){
+      modifyPlayerPointsFromRef('players', 'id', widget.receiverID, 'points', -1);
+      modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 1);
     }
     //Increment reject points in the databse
-    handleRejectPoints('players', 'id', widget.receiverID, 'rejects');
+    //handleRejectPoints('players', 'id', widget.receiverID, 'rejects');
+
 
     // // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
     Navigator.push(
@@ -251,10 +247,6 @@ class _ChatScreenState extends State<ChatScreen> {
           // Use FutureBuilder to handle asynchronous data loading
           future: Future.wait([
             _futureDocumentSnapshot,
-            _futureSenderName,
-            _futureReceiverName,
-            _futureSenderPoints,
-            _futureReceiverPoints,
           ]),
           builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
@@ -563,8 +555,8 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   // Function to increase player points from Firestore.
-  Future<void> increasePlayerPointsFromRef(
-      String ref, String field, String value, String documentField) async {
+  Future<void> modifyPlayerPointsFromRef(
+      String ref, String field, String value, String documentField, int increaseAmount) async {
     CollectionReference<Map<String, dynamic>> collectionRef =
         FirebaseFirestore.instance.collection(ref);
 
@@ -582,7 +574,7 @@ class _ChatScreenState extends State<ChatScreen> {
       int currentPoints = documentSnapshot.data()?[documentField] ?? 0;
 
       // Update the points by incrementing it by 1
-      int newPoints = currentPoints + 1;
+      int newPoints = currentPoints + increaseAmount;
 
       // Update the document directly
       await documentSnapshot.reference.update({
