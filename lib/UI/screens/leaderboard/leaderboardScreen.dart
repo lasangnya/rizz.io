@@ -12,7 +12,6 @@ import 'package:rizz/db/addPlayertoRoom.dart';
 class LeaderboardScreen extends StatefulWidget {
   final String roomID;
   final String playerID;
-
   const LeaderboardScreen({
     Key? key,
     required this.roomID,
@@ -30,12 +29,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   DateTime? lastPressed;
 
   late int roundNumber = 1;
+  late bool roundLimitReached;
 
   @override
   void initState() {
     super.initState();
     _fetchAndSortPlayerScores();
 
+    _isRoundLimitReached(widget.roomID).then((value) {
+      setState(() {
+        roundLimitReached = value;
+      });
+    });
     setChatState = SetChatState();
     setChatState.setChatState(
         roomID: widget.roomID, playerID: widget.playerID, chatState: 'close');
@@ -205,13 +210,25 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         color: const Color(0xFFAC87C5),
                         textColor: const Color(0xFFFFFFFF),
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => ChatRoomScreen(
-                                    playerID: widget.playerID,
-                                    roomID: widget.roomID)),
-                          );
+                          if(!roundLimitReached){
+                            updateRoundNumber(widget.roomID);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => ChatRoomScreen(
+                                      playerID: widget.playerID,
+                                      roomID: widget.roomID)),
+                            );
+                          }
+                          else{
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Round Limit reached'),
+                                duration: Duration(seconds: 2),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          }
                         },
                       ),
                     ],
@@ -245,4 +262,50 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       ),
     );
   }
+
+  // Method to update the roundNumber
+  void updateRoundNumber(String roomID) async {
+    try {
+      final CollectionReference<Map<String, dynamic>> roomsCollection =
+      FirebaseFirestore.instance.collection('rooms');
+
+      // Get the current round number
+      final DocumentSnapshot<Map<String, dynamic>> roomSnapshot =
+      await roomsCollection.doc(roomID).get();
+
+      if (roomSnapshot.exists) {
+        final int currentRoundNumber = roomSnapshot.data()?['roundNumber'] ?? 0;
+
+        // Update the round number by incrementing it by 1
+        await roomsCollection.doc(roomID).update({'roundNumber': currentRoundNumber + 1});
+      } else {
+        print('Room with ID $roomID does not exist.');
+        throw Exception('Room not found');
+      }
+    } catch (e) {
+      print('Error updating round number: $e');
+      throw Exception('Failed to update round number');
+    }
+  }
+
+  Future<bool> _isRoundLimitReached(String roomID) async {
+    try {
+      final DocumentSnapshot<Map<String, dynamic>> roomSnapshot =
+      await FirebaseFirestore.instance.collection('rooms').doc(roomID).get();
+
+      if (roomSnapshot.exists) {
+        final int currentRoundNumber = roomSnapshot.data()?['roundNumber'] ?? 0;
+        final int maxRounds = roomSnapshot.data()?['rounds'] ?? 0;
+
+        return currentRoundNumber <= maxRounds;
+      } else {
+        print('Room with ID $roomID does not exist.');
+        throw Exception('Room not found');
+      }
+    } catch (e) {
+      print('Error checking round limit: $e');
+      throw Exception('Failed to check round limit');
+    }
+  }
+
 }
