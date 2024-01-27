@@ -191,6 +191,12 @@ class _PowerupScreenState extends State<PowerupScreen> {
 
       case 2:
         break;
+
+      case 3:
+        break;
+
+      case 4:
+        handlePsychic('players', 'id', widget.playerID, 'points');
     }
   }
 
