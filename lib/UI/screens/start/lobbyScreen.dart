@@ -34,11 +34,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
     _fetchPlayerIDs(); // Fetch player IDs when the screen initializes
 
     // Start the timer when the screen initializes
-    playerIDUpdateTimer = Timer.periodic(Duration(seconds: 1), (timer) {
-      _fetchPlayerIDs();
-    });
+    _fetchPlayerIDs();
 
-    /*roundCommencedListener(widget.roomID).listen((roundCommenced) {
+    roundCommencedListener(widget.roomID).listen((roundCommenced) {
       if (roundCommenced == true) {
         Navigator.pushReplacement(
           // Navigate to the PowerupScreen if roundCommenced is true
@@ -51,7 +49,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           ),
         );
       }
-    });*/
+    });
   }
 
   // Method to fetch the IDs of the players in the room
@@ -119,7 +117,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
         });
         startCountdown(); // Recursive call to continue the countdown
       } else {
-        //setRoundCommencedState(widget.roomID, true);
+        setRoundCommencedState(widget.roomID, true);
         Navigator.pushReplacement(
           // Navigate to the PowerupScreen after countdown
           context,
@@ -232,6 +230,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                                     ConnectionState.waiting) {
                                   return buildLoadingIndicator();
                                 }
+                                if (snapshot.hasError) {
+                                  return Text('Error:${snapshot.error}');
+                                }
                                 if (!snapshot.hasData ||
                                     snapshot.data!.isEmpty) {
                                   return const Text(
@@ -266,7 +267,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             textColor: const Color(0xFF445069),
                             onPressed: () {
                               if (isButtonEnabled) {
-                                //setRoundCommencedState(widget.roomID, true);
+                                setRoundCommencedState(widget.roomID, true);
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -319,7 +320,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }
 
   // Stream listen to the round commencement state of the room
-  /*Stream<bool> roundCommencedListener(String roomID) {
+  Stream<bool> roundCommencedListener(String roomID) {
     return FirebaseFirestore.instance
         .collection('rooms')
         .where('id', isEqualTo: roomID)
@@ -364,5 +365,5 @@ class _LobbyScreenState extends State<LobbyScreen> {
         content: Text('No such room found to set round commenced state'),
       );
     }
-  }*/
+  }
 }

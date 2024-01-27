@@ -161,7 +161,14 @@
       <option name="project" value="LOCAL" />
       <updated>1706310003403</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="*commented roomCommence feature&#10;&#10;BUG : one who presses 'next' button in leaderboard screen doesn't go to the chatScreen. It loops between powerup screen and chatroom screen.">
+      <created>1706313517782</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1706313517782</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -193,6 +200,7 @@
     <MESSAGE value="* Created Chat Manager&#10;* TODO : Extract receiverIDs from senderID local connection and initiate chats in the waitingRoom." />
     <MESSAGE value="Merge branch&#10;* added chatManager&#10;* TODO : Extract suitable receiverID and playerID&#10;         Add necessary methods in chatManager&#10;         Call those methods in the waitingRoom&#10;         push necessary chats&#10;&#10;Player ready state set to false when chat initiates." />
     <MESSAGE value="&#10;* improved room commence syncing&#10;* Implemented handle reject sync&#10;* changed icons&#10;* changed splash screen&#10;* UI improvements" />
-    <option name="LAST_COMMIT_MESSAGE" value="&#10;* improved room commence syncing&#10;* Implemented handle reject sync&#10;* changed icons&#10;* changed splash screen&#10;* UI improvements" />
+    <MESSAGE value="*commented roomCommence feature&#10;&#10;BUG : one who presses 'next' button in leaderboard screen doesn't go to the chatScreen. It loops between powerup screen and chatroom screen." />
+    <option name="LAST_COMMIT_MESSAGE" value="*commented roomCommence feature&#10;&#10;BUG : one who presses 'next' button in leaderboard screen doesn't go to the chatScreen. It loops between powerup screen and chatroom screen." />
   </component>
 </project>

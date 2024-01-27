@@ -39,7 +39,6 @@ class PlayerCreateHandler {
         'avatarID': avatarID,
         'powerup': random.nextInt(4) + 1, // generate either 1 or 2 random.
         'points': 0,
-        'rejects': 0,
         'timestamp':
             FieldValue.serverTimestamp(), // Adding a server-side timestamp.
       });
