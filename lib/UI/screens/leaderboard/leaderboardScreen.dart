@@ -5,6 +5,7 @@ import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/widgets/buttonTemplateNarrow.dart';
 import 'package:rizz/UI/widgets/rankIndicatorWidget.dart';
+import 'package:rizz/db/addPlayertoRoom.dart';
 
 /// LeaderboardScreen displays the ranking of players based on their performance.
 
@@ -24,12 +25,20 @@ class LeaderboardScreen extends StatefulWidget {
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   late Stream<List<Map<String, dynamic>>> sortedPlayerScoresStream;
+
+  late SetChatState setChatState;
   DateTime? lastPressed;
+
+  late int roundNumber = 1;
 
   @override
   void initState() {
     super.initState();
     _fetchAndSortPlayerScores();
+
+    setChatState = SetChatState();
+    setChatState.setChatState(
+        roomID: widget.roomID, playerID: widget.playerID, chatState: 'close');
   }
 
   void _fetchAndSortPlayerScores() {
@@ -161,7 +170,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                               child: RankIndicatorWidget(
                                 playerID: playerData['id'],
                                 points: playerData['points'] ?? 0,
-                                rejects: playerData['rejects'] ?? 0,
                               ),
                             );
                           },

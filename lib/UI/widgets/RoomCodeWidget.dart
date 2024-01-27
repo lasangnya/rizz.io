@@ -63,8 +63,8 @@ class RoomCodeWidget extends StatelessWidget {
             const VerticalDivider(color: Colors.white54),
             // IconButton for copying the room code
             SizedBox(
-              height: 25,
-              width: 25,
+              height: 35,
+              width: 35,
               child: IconButton(
                 icon: Image.asset('lib/assets/images/copy.png'),
                 onPressed: () => _copyToClipboard(context),
@@ -73,8 +73,8 @@ class RoomCodeWidget extends StatelessWidget {
             const VerticalDivider(color: Colors.white54),
             // IconButton for sharing the room code
             SizedBox(
-              height: 25,
-              width: 25,
+              height: 35,
+              width: 35,
               child: IconButton(
                 icon: Image.asset('lib/assets/images/share.png'),
                 onPressed: _shareRoomCode,

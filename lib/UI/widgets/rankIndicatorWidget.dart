@@ -9,14 +9,11 @@ class RankIndicatorWidget extends StatelessWidget {
   final String playerID;
   // hearts is the count of hearts (positive score) a player has earned.
   final int points;
-  // heartBreaks is the count of heartbreaks (negative score) a player has received.
-  final int rejects;
 
   const RankIndicatorWidget({
     Key? key,
     required this.playerID,
     required this.points,
-    required this.rejects,
   }) : super(key: key);
 
   @override
@@ -33,7 +30,6 @@ class RankIndicatorWidget extends StatelessWidget {
           // SizedBox for spacing between the profile picture and score indicators.
           ScoreIndicator(
             hearts: points,
-            heartBreaks: rejects,
           ),
           // ScoreIndicator widget displays the player's hearts and heartBreaks scores.
         ],

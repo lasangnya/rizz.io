@@ -1,11 +1,8 @@
 import 'dart:async';
-import 'dart:ffi';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rizz/UI/screens/chat/chatScreen.dart';
-import 'package:rizz/UI/screens/chatroom/waitingRoomScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/stateful_widgets/playerGridItem.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
@@ -29,6 +26,7 @@ class ChatRoomScreen extends StatefulWidget {
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
   ChatManager chatManager = ChatManager();
+  late SetChatState setChatState;
   AddSelectionstoRoom addSelectionstoRoom = AddSelectionstoRoom();
   RemovePlayerFromRoom removePlayerFromRoom = RemovePlayerFromRoom();
   List<String> selectedPlayers = [];
@@ -51,13 +49,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     chatManager = ChatManager();
     addSelectionstoRoom = AddSelectionstoRoom();
 
-    // Initialize your future variables in initState
-    getRoundNumberFromRoom('rooms', 'id', widget.roomID, 'roundNumber')
-        .then((fetchedRoundNumber) {
-      setState(() {
-        roundNumber = fetchedRoundNumber;
-      });
-    });
+    setChatState = SetChatState();
+    setChatState.setChatState(
+        roomID: widget.roomID, playerID: widget.playerID, chatState: 'init');
   }
 
   void startCountdown() {
@@ -98,9 +92,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   // Function to navigate to waiting room
   void navigateToNextScreen() {
-    setConnectionsFromRef('rooms', 'id', widget.roomID, _connections);
-    chatManager.setPlayerReadyState(
-        roomID: widget.roomID, playerID: widget.playerID, ready: true);
+    //setConnectionsFromRef('rooms', 'id', widget.roomID, _connections);
+    /*chatManager.setPlayerReadyState(
+        roomID: widget.roomID, playerID: widget.playerID, ready: true);*/
     //if player fails to select, game will be over for the player.
     if (selectedPlayers.isEmpty) {
       removePlayerFromRoom = RemovePlayerFromRoom();
@@ -118,6 +112,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       removePlayerFromRoom.removePlayerFromRoom(
           roomID: widget.roomID, playerID: widget.playerID);
     } else {
+      print('ChatScreen Initiate');
       addSelectionstoRoom.addPlayerSelectionToRoom(
           roomID: widget.roomID,
           playerID: widget.playerID,
@@ -156,8 +151,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   @override
   void dispose() {
-    // Cancel the timer when the screen is disposed to prevent memory leaks
-    _timer?.cancel();
+    _timer.cancel(); // Cancel timer when screen is disposed
     super.dispose();
   }
 
@@ -208,7 +202,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   const SizedBox(height: 20),
                   profilePictureName(playerID: widget.playerID),
                   const SizedBox(height: 20),
-                  Text(
+                  /*Text(
                     "ROUND $roundNumber",
                     textAlign: TextAlign.center,
                     style: const TextStyle(
@@ -216,7 +210,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF445069),
                     ),
-                  ),
+                  ),*/
                   const SizedBox(height: 10),
                   const Text(
                     "Please select a player to start the round",
@@ -233,7 +227,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       builder: (context, snapshot) {
                         if (snapshot.connectionState ==
                             ConnectionState.waiting) {
-                          return const CircularProgressIndicator();
+                          return buildLoadingIndicator();
                         }
                         if (!snapshot.hasData || snapshot.data!.isEmpty) {
                           return const Text('No players found');
@@ -319,6 +313,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       ),
     );
   }
+}
+
+Widget buildLoadingIndicator() {
+  return Center(
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        LinearProgressIndicator(
+          backgroundColor: Colors.grey[300],
+          valueColor: const AlwaysStoppedAnimation<Color>(Colors.blue),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          "Waiting for players...",
+          style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+        ),
+      ],
+    ),
+  );
 }
 
 //------------------------------------------------------------------------------

@@ -9,6 +9,7 @@ import 'package:rizz/UI/widgets/ActionButton.dart';
 import 'package:rizz/UI/widgets/ChatBubble.dart';
 import 'package:rizz/UI/widgets/profilePictureNameWidget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rizz/db/addPlayertoRoom.dart';
 import 'package:rizz/db/chatManager.dart';
 import 'package:rizz/db/checkSelections.dart';
 import 'package:rizz/screens/timer.dart';
@@ -36,13 +37,14 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  ChatManager chatManager = ChatManager();
   Timer? _timer;
 
   late Future<DocumentSnapshot<Map<String, dynamic>>> _futureDocumentSnapshot;
+  late ChatStateListener chatStateListener;
+  late SetChatState setChatState;
   late String _documentID;
-  late String _senderName;
-  late String _receiverName;
+  late String _senderName = '';
+  late String _receiverName = '';
   late Stream<int> _senderPointsStream;
   late Stream<int> _receiverPointsStream;
   late int roundNumber = 0;
@@ -55,13 +57,40 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    chatManager = ChatManager();
+
+    //set the chat state of the player
+    setChatState = SetChatState();
+    setChatState.setChatState(
+        roomID: widget.roomID, playerID: widget.senderID, chatState: 'open');
+
+    //check for chatState String. Chat closes if the chat is in close state of the receiver
+
+    chatStateListener = ChatStateListener(
+      widget.roomID,
+      widget.receiverID,
+      (String chatState) {
+        if (chatState == 'close') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => LeaderboardScreen(
+                roomID: widget.roomID,
+                playerID: widget.senderID,
+              ),
+            ),
+          );
+        }
+      },
+    );
+
+    //chatManager = ChatManager();
     //set sender and receiver ready state to false
-    chatManager.setPlayerReadyState(
+    /*chatManager.setPlayerReadyState(
         roomID: widget.roomID, playerID: widget.senderID, ready: false);
     chatManager.setPlayerReadyState(
-        roomID: widget.roomID, playerID: widget.receiverID, ready: false);
+        roomID: widget.roomID, playerID: widget.receiverID, ready: false);*/
     // Get information about the chat room
+
     _futureDocumentSnapshot =
         getFutureDocumentSnapshotFromRef('rooms', 'id', widget.roomID);
     // Set up listeners to update chat room
@@ -71,19 +100,6 @@ class _ChatScreenState extends State<ChatScreen> {
         _documentID = documentSnapshot.id;
       });
     });
-
-    //keep listening to the room commenced state
-    /*roundCommencedListener(widget.roomID).listen((roundCommenced) {
-      if (roundCommenced == false) {
-        Navigator.pushReplacement(
-          // Navigate to theleaderboard screen if roundCommenced is false
-          context,
-          MaterialPageRoute(
-              builder: (context) => LeaderboardScreen(
-                  roomID: widget.roomID, playerID: widget.senderID)),
-        );
-      }
-    });*/
 
     // get realtime information for the player score floating widgets
 
@@ -193,10 +209,11 @@ class _ChatScreenState extends State<ChatScreen> {
           'players', 'id', widget.receiverID, 'points', -1);
       modifyPlayerPointsFromRef('players', 'id', widget.senderID, 'points', 1);
     }
-    //Increment reject points in the databse
-    //handleRejectPoints('players', 'id', widget.receiverID, 'rejects');
 
-    // // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
+    setChatState.setChatState(
+        roomID: widget.roomID, playerID: widget.senderID, chatState: 'close');
+
+// Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -271,8 +288,6 @@ class _ChatScreenState extends State<ChatScreen> {
           builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(child: buildLoadingIndicator());
-            } else if (snapshot.hasError) {
-              return Text('Error: ${snapshot.error}');
             } else {
               // The rest of your build method using extracted values
               return Container(
@@ -306,14 +321,14 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                         Column(
                           children: [
-                            Text(
+                            /*Text(
                               "ROUND $roundNumber",
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                                 color: Color(0xFF445069),
                               ),
-                            ),
+                            ),*/
                             CountdownTimer(
                               initialTime: remainingTime,
                               onTimerComplete: () {
@@ -801,51 +816,4 @@ class _ChatScreenState extends State<ChatScreen> {
 
   ////////////////////////////////////////////////////////////===powerup related
   ///
-  ///round commencement listeners
-  /*Stream<bool> roundCommencedListener(String roomID) {
-    return FirebaseFirestore.instance
-        .collection('rooms')
-        .where('id', isEqualTo: roomID)
-        .limit(1)
-        .snapshots()
-        .map((snapshot) {
-      if (snapshot.docs.isNotEmpty) {
-        return snapshot.docs.first.data()['roundCommenced'] ?? false;
-      } else {
-        return false;
-      }
-    });
-  }
-
-  // method to write commenced state
-  void setRoundCommencedState(String roomID, bool state) async {
-    // Perform a one-time query to get the document reference
-    var querySnapshot = await FirebaseFirestore.instance
-        .collection('rooms')
-        .where('id', isEqualTo: roomID)
-        .limit(1)
-        .get();
-
-    // Check if the document exists before trying to update
-    if (querySnapshot.docs.isNotEmpty) {
-      DocumentReference roomDocRef = querySnapshot.docs.first.reference;
-      // Perform the update on the document
-      roomDocRef.update({'roundCommenced': state}).then((_) {
-        print('Round commenced state set to true');
-      }).catchError((error) {
-        print('Failed to set round commenced state: $error');
-        // Handle the error
-        SnackBar(
-          content: Text('Failed to set round commenced state: $error'),
-        );
-      });
-    } else {
-      print('No such room found to set round commenced state');
-      // Handle the situation
-
-      const SnackBar(
-        content: Text('No such room found to set round commenced state'),
-      );
-    }
-  }*/
 }

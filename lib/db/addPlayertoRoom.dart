@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
@@ -26,6 +28,7 @@ class AddPlayertoRoom {
           'playerID': playerID,
           'selections_round1': <String>[],
           'ready': false, // Set 'ready' to false
+          'chatState': 'init',
           // Add any additional player info here
         });
 
@@ -137,5 +140,101 @@ class RemovePlayerFromRoom {
       }
       return false;
     }
+  }
+}
+
+class SetChatState {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  /////////////////////IMPORTANT/////////////////////////////////
+  ///works with three chat states
+  ///-----init---open---close------/////////////////////////////
+
+  // Method to add selected players to an existing player's document in a room
+  Future<bool> setChatState(
+      {required String roomID,
+      required String playerID,
+      required String chatState}) async {
+    try {
+      // Query to find the room document by 'id'
+      QuerySnapshot roomQuery = await _firestore
+          .collection('rooms')
+          .where('id', isEqualTo: roomID) // Search rooms by 'id'
+          .limit(1) // Assuming 'id' is unique, there should only be one match
+          .get();
+
+      // If the query is successful and we find at least one document
+      if (roomQuery.docs.isNotEmpty) {
+        // Reference to the specific room's subcollection of players
+        DocumentReference roomDocRef = roomQuery.docs.first.reference;
+        DocumentReference playerDocRef =
+            roomDocRef.collection('players').doc(playerID);
+
+        // Update the player's document with the selectedPlayers list
+        await playerDocRef.update({
+          'chatState': chatState, // Store the selectedPlayers list
+        });
+
+        // If the operation is successful, return true
+        return true;
+      } else {
+        // If the room with the given 'id' does not exist, log an error
+        if (kDebugMode) {
+          print('No room found with id: $roomID');
+        }
+        return false;
+      }
+    } catch (e) {
+      // If there's an error during the operation, log it and return false
+      if (kDebugMode) {
+        print('Error updating players selections in room: $e');
+      }
+      return false;
+    }
+  }
+}
+
+class ChatStateListener {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  late StreamSubscription<QuerySnapshot> _chatCommencedSubscription;
+
+  // Changing the callback function to accept a String
+  Function(String)? onChatStateChanged;
+
+  // Constructor to start listening to a specific player in a room
+  ChatStateListener(String roomID, String playerID, this.onChatStateChanged) {
+    _startListening(roomID, playerID);
+  }
+
+  void _startListening(String roomID, String playerID) {
+    _chatCommencedSubscription = _firestore
+        .collection('rooms')
+        .where('id', isEqualTo: roomID)
+        .limit(1)
+        .snapshots()
+        .listen((querySnapshot) {
+      if (querySnapshot.docs.isNotEmpty) {
+        var roomDoc = querySnapshot.docs.first;
+        // Listen to changes in the player's document
+        roomDoc.reference
+            .collection('players')
+            .doc(playerID)
+            .snapshots()
+            .listen((playerSnapshot) {
+          if (playerSnapshot.exists) {
+            String chatState = playerSnapshot.data()?['chatState'] ?? 'init';
+            // Invoke the callback function with the new value
+            if (onChatStateChanged != null) {
+              onChatStateChanged!(chatState);
+            }
+          }
+        });
+      }
+    });
+  }
+
+  // Call this method to stop listening to changes
+  void dispose() {
+    _chatCommencedSubscription.cancel();
   }
 }

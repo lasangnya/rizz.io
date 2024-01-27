@@ -4,19 +4,16 @@ import 'package:flutter/material.dart';
 class ScoreIndicator extends StatelessWidget {
   // hearts represents the number of positive scores or points.
   final int hearts;
-  // heartBreaks represents the number of negative scores or points.
-  final int heartBreaks;
 
   const ScoreIndicator({
     Key? key,
     required this.hearts,
-    required this.heartBreaks,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 200, // Fixed width for uniform appearance
+      width: 120, // Fixed width for uniform appearance
       height: 60, // Fixed height to maintain consistent size
       decoration: BoxDecoration(
         color: Colors.white, // Background color of the score indicator
@@ -46,16 +43,6 @@ class ScoreIndicator extends StatelessWidget {
           // Heart icon to visually represent positive scores
           Image.asset('lib/assets/images/heart.png', width: 30),
           // Heartbreak icon to visually represent negative scores
-          Image.asset('lib/assets/images/bheart.png', width: 30),
-          // Displaying the number of heartbreaks
-          Text(
-            '$heartBreaks',
-            style: const TextStyle(
-              color: Color(0xFF445069), // Text color for heartbreaks
-              fontSize: 24, // Font size
-              fontWeight: FontWeight.bold, // Bold font for emphasis
-            ),
-          ),
         ],
       ),
     );
