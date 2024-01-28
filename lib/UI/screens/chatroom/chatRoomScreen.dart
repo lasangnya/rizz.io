@@ -143,9 +143,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       }
       var roomDoc = snapshot.docs.first;
       return roomDoc.reference.collection('players').snapshots();
-    }).transform(StreamTransformer.fromHandlers(handleData: (data, sink) {
+    })
+        .transform(StreamTransformer.fromHandlers(handleData: (data, sink) {
       (data as Stream<QuerySnapshot>).listen((QuerySnapshot snapshot) {
-        sink.add(snapshot.docs.map((doc) => doc.id).toList());
+        var playerIDs = snapshot.docs
+            .map((doc) => doc.id)
+            .where((id) => id != widget.playerID) // Filter out the current player's ID
+            .toList();
+        sink.add(playerIDs);
       });
     }));
   }

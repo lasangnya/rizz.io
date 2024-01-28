@@ -9,10 +9,9 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="BUG FIX&#10;&#10;Auto Start/ Auto Close : Done">
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
+    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="BUG FIX&#10;&#10;New player update issue in lobbyScreen.dart">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chatroom/chatRoomScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chatroom/chatRoomScreen.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -173,7 +172,14 @@
       <option name="project" value="LOCAL" />
       <updated>1706384522646</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="BUG FIX&#10;&#10;New player update issue in lobbyScreen.dart">
+      <created>1706400809509</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1706400809509</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -207,6 +213,7 @@
     <MESSAGE value="&#10;* improved room commence syncing&#10;* Implemented handle reject sync&#10;* changed icons&#10;* changed splash screen&#10;* UI improvements" />
     <MESSAGE value="*commented roomCommence feature&#10;&#10;BUG : one who presses 'next' button in leaderboard screen doesn't go to the chatScreen. It loops between powerup screen and chatroom screen." />
     <MESSAGE value="BUG FIX&#10;&#10;Auto Start/ Auto Close : Done" />
-    <option name="LAST_COMMIT_MESSAGE" value="BUG FIX&#10;&#10;Auto Start/ Auto Close : Done" />
+    <MESSAGE value="BUG FIX&#10;&#10;New player update issue in lobbyScreen.dart" />
+    <option name="LAST_COMMIT_MESSAGE" value="BUG FIX&#10;&#10;New player update issue in lobbyScreen.dart" />
   </component>
 </project>
