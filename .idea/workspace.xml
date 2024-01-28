@@ -9,9 +9,10 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Merge branch&#10;* added chatManager&#10;* TODO : Extract suitable receiverID and playerID&#10;         Add necessary methods in chatManager&#10;         Call those methods in the waitingRoom&#10;         push necessary chats&#10;&#10;Player ready state set to false when chat initiates.">
+    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="BUG FIX&#10;&#10;Auto Start/ Auto Close : Done">
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/UI/screens/leaderboard/leaderboardScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/leaderboard/leaderboardScreen.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -165,7 +166,14 @@
       <option name="project" value="LOCAL" />
       <updated>1706313517782</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="BUG FIX&#10;&#10;Auto Start/ Auto Close : Done">
+      <created>1706384522646</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1706384522646</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -198,6 +206,7 @@
     <MESSAGE value="Merge branch&#10;* added chatManager&#10;* TODO : Extract suitable receiverID and playerID&#10;         Add necessary methods in chatManager&#10;         Call those methods in the waitingRoom&#10;         push necessary chats&#10;&#10;Player ready state set to false when chat initiates." />
     <MESSAGE value="&#10;* improved room commence syncing&#10;* Implemented handle reject sync&#10;* changed icons&#10;* changed splash screen&#10;* UI improvements" />
     <MESSAGE value="*commented roomCommence feature&#10;&#10;BUG : one who presses 'next' button in leaderboard screen doesn't go to the chatScreen. It loops between powerup screen and chatroom screen." />
-    <option name="LAST_COMMIT_MESSAGE" value="*commented roomCommence feature&#10;&#10;BUG : one who presses 'next' button in leaderboard screen doesn't go to the chatScreen. It loops between powerup screen and chatroom screen." />
+    <MESSAGE value="BUG FIX&#10;&#10;Auto Start/ Auto Close : Done" />
+    <option name="LAST_COMMIT_MESSAGE" value="BUG FIX&#10;&#10;Auto Start/ Auto Close : Done" />
   </component>
 </project>

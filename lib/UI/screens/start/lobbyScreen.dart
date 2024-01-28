@@ -7,6 +7,7 @@ import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/stateful_widgets/playerGridItem.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
+import 'package:rxdart/rxdart.dart';
 
 class LobbyScreen extends StatefulWidget {
   final String roomID;
@@ -31,10 +32,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchPlayerIDs(); // Fetch player IDs when the screen initializes
-
-    // Start the timer when the screen initializes
-    _fetchPlayerIDs();
+    _fetchPlayerIDs(); // Fetch player IDs when the screen initialize
 
     roundCommencedListener(widget.roomID).listen((roundCommenced) {
       if (roundCommenced == true) {
@@ -60,11 +58,16 @@ class _LobbyScreenState extends State<LobbyScreen> {
         .limit(1)
         .snapshots()
         .asyncMap((snapshot) async {
-      if (snapshot.docs.isEmpty) return <String>[];
+      if (snapshot.docs.isEmpty) {
+        return Stream.value(<String>[]);
+      }
       var roomDoc = snapshot.docs.first;
-      var playersSnapshot = await roomDoc.reference.collection('players').get();
-      return playersSnapshot.docs.map((doc) => doc.id).toList();
-    });
+      return roomDoc.reference.collection('players').snapshots();
+    }).transform(StreamTransformer.fromHandlers(handleData: (data, sink) {
+      (data as Stream<QuerySnapshot>).listen((QuerySnapshot snapshot) {
+        sink.add(snapshot.docs.map((doc) => doc.id).toList());
+      });
+    }));
   }
 
   @override

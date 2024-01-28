@@ -138,15 +138,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         .limit(1)
         .snapshots()
         .asyncMap((snapshot) async {
-      if (snapshot.docs.isEmpty) return <String>[];
+      if (snapshot.docs.isEmpty) {
+        return Stream.value(<String>[]);
+      }
       var roomDoc = snapshot.docs.first;
-      var playersSnapshot = await roomDoc.reference.collection('players').get();
-      return playersSnapshot.docs
-          .map((doc) => doc.id)
-          .where((id) =>
-              id != widget.playerID) //exclude the current player from the list
-          .toList();
-    });
+      return roomDoc.reference.collection('players').snapshots();
+    }).transform(StreamTransformer.fromHandlers(handleData: (data, sink) {
+      (data as Stream<QuerySnapshot>).listen((QuerySnapshot snapshot) {
+        sink.add(snapshot.docs.map((doc) => doc.id).toList());
+      });
+    }));
   }
 
   @override
