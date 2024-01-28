@@ -29,6 +29,7 @@ class AddPlayertoRoom {
           'selections_round1': <String>[],
           'ready': false, // Set 'ready' to false
           'chatState': 'init',
+          'roundUpdatable': true,
           // Add any additional player info here
         });
 
@@ -236,5 +237,57 @@ class ChatStateListener {
   // Call this method to stop listening to changes
   void dispose() {
     _chatCommencedSubscription.cancel();
+  }
+}
+
+/////////////////////////////////////////////round state update
+class CheckRoundUpdatable {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // Method to check if the round is updatable for all players in a room
+  Future<bool> isRoundUpdatableForAll({required String roomID}) async {
+    try {
+      // Query to find the room document by 'id'
+      QuerySnapshot roomQuery = await _firestore
+          .collection('rooms')
+          .where('id', isEqualTo: roomID) // Search rooms by 'id'
+          .limit(1) // Assuming 'id' is unique, there should only be one match
+          .get();
+
+      // If the query is successful and we find at least one document
+      if (roomQuery.docs.isNotEmpty) {
+        // Reference to the specific room's subcollection of players
+        DocumentReference roomDocRef = roomQuery.docs.first.reference;
+
+        // Retrieve all players in the room
+        QuerySnapshot playersSnapshot =
+            await roomDocRef.collection('players').get();
+
+        // Check each player's 'roundUpdatable' status
+        for (var playerDoc in playersSnapshot.docs) {
+          bool roundUpdatable = playerDoc.data()['roundUpdatable'] ?? true;
+
+          // If any player has 'roundUpdatable' as false, return false
+          if (!roundUpdatable) {
+            return false;
+          }
+        }
+
+        // If none of the players have 'roundUpdatable' as false, return true
+        return true;
+      } else {
+        // If the room with the given 'id' does not exist, log an error
+        if (kDebugMode) {
+          print('No room found with id: $roomID');
+        }
+        return false;
+      }
+    } catch (e) {
+      // If there's an error during the operation, log it and return false
+      if (kDebugMode) {
+        print('Error checking round updatable status: $e');
+      }
+      return false;
+    }
   }
 }

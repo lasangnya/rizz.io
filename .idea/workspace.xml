@@ -9,9 +9,8 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="BUG FIX&#10;&#10;New player update issue in lobbyScreen.dart">
+    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="BUG FIX :&#10;&#10;Same player visible issue : fixed">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chatroom/chatRoomScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chatroom/chatRoomScreen.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -179,7 +178,14 @@
       <option name="project" value="LOCAL" />
       <updated>1706400809509</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="BUG FIX :&#10;&#10;Same player visible issue : fixed">
+      <created>1706442485562</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1706442485562</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -214,6 +220,7 @@
     <MESSAGE value="*commented roomCommence feature&#10;&#10;BUG : one who presses 'next' button in leaderboard screen doesn't go to the chatScreen. It loops between powerup screen and chatroom screen." />
     <MESSAGE value="BUG FIX&#10;&#10;Auto Start/ Auto Close : Done" />
     <MESSAGE value="BUG FIX&#10;&#10;New player update issue in lobbyScreen.dart" />
-    <option name="LAST_COMMIT_MESSAGE" value="BUG FIX&#10;&#10;New player update issue in lobbyScreen.dart" />
+    <MESSAGE value="BUG FIX :&#10;&#10;Same player visible issue : fixed" />
+    <option name="LAST_COMMIT_MESSAGE" value="BUG FIX :&#10;&#10;Same player visible issue : fixed" />
   </component>
 </project>

@@ -24,12 +24,14 @@ class LeaderboardScreen extends StatefulWidget {
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   late Stream<List<Map<String, dynamic>>> sortedPlayerScoresStream;
-
+  late UpdateRoundState updateRoundState;
+  late CheckRoundUpdatable checkRoundUpdatable;
   late SetChatState setChatState;
   DateTime? lastPressed;
 
   late int roundNumber = 1;
   late bool roundLimitReached;
+  late bool roundUpdatable;
 
   @override
   void initState() {
@@ -44,6 +46,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     setChatState = SetChatState();
     setChatState.setChatState(
         roomID: widget.roomID, playerID: widget.playerID, chatState: 'close');
+    updateRoundState = UpdateRoundState();
+    checkRoundUpdatable = CheckRoundUpdatable();
   }
 
   void _fetchAndSortPlayerScores() {
@@ -209,23 +213,46 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         text: "Continue",
                         color: const Color(0xFFAC87C5),
                         textColor: const Color(0xFFFFFFFF),
-                        onPressed: () {
-                          if(!roundLimitReached){
+                        onPressed: () async {
+                          roundUpdatable = await checkRoundUpdatable
+                              .isRoundUpdatableForAll(roomID: widget.roomID);
+                          if (roundUpdatable && !roundLimitReached) {
                             updateRoundNumber(widget.roomID);
+                            await updateRoundState.updateRoundState(
+                                roomID: widget.roomID,
+                                playerID: widget.playerID,
+                                roundUpdatable: false);
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (context) => ChatRoomScreen(
-                                      playerID: widget.playerID,
-                                      roomID: widget.roomID)),
+                                builder: (context) => ChatRoomScreen(
+                                  playerID: widget.playerID,
+                                  roomID: widget.roomID,
+                                ),
+                              ),
                             );
-                          }
-                          else{
+                          } else if (!roundUpdatable && !roundLimitReached) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ChatRoomScreen(
+                                  playerID: widget.playerID,
+                                  roomID: widget.roomID,
+                                ),
+                              ),
+                            );
+                          } else if (roundLimitReached) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('Round Limit reached'),
                                 duration: Duration(seconds: 2),
                                 behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => startScreen(),
                               ),
                             );
                           }
@@ -267,17 +294,19 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   void updateRoundNumber(String roomID) async {
     try {
       final CollectionReference<Map<String, dynamic>> roomsCollection =
-      FirebaseFirestore.instance.collection('rooms');
+          FirebaseFirestore.instance.collection('rooms');
 
       // Get the current round number
       final DocumentSnapshot<Map<String, dynamic>> roomSnapshot =
-      await roomsCollection.doc(roomID).get();
+          await roomsCollection.doc(roomID).get();
 
       if (roomSnapshot.exists) {
         final int currentRoundNumber = roomSnapshot.data()?['roundNumber'] ?? 0;
 
         // Update the round number by incrementing it by 1
-        await roomsCollection.doc(roomID).update({'roundNumber': currentRoundNumber + 1});
+        await roomsCollection
+            .doc(roomID)
+            .update({'roundNumber': currentRoundNumber + 1});
       } else {
         print('Room with ID $roomID does not exist.');
         throw Exception('Room not found');
@@ -291,7 +320,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Future<bool> _isRoundLimitReached(String roomID) async {
     try {
       final DocumentSnapshot<Map<String, dynamic>> roomSnapshot =
-      await FirebaseFirestore.instance.collection('rooms').doc(roomID).get();
+          await FirebaseFirestore.instance
+              .collection('rooms')
+              .doc(roomID)
+              .get();
 
       if (roomSnapshot.exists) {
         final int currentRoundNumber = roomSnapshot.data()?['roundNumber'] ?? 0;
@@ -307,5 +339,4 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       throw Exception('Failed to check round limit');
     }
   }
-
 }

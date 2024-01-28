@@ -321,14 +321,14 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                         Column(
                           children: [
-                            /*Text(
+                            Text(
                               "ROUND $roundNumber",
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                                 color: Color(0xFF445069),
                               ),
-                            ),*/
+                            ),
                             CountdownTimer(
                               initialTime: remainingTime,
                               onTimerComplete: () {

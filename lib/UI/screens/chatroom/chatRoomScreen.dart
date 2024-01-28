@@ -45,6 +45,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     //we can prevent the whole screen getting refreshed when there is a small change
     _fetchPlayerIDs(); //fetch playerID's when initializing the widget
 
+    //get the round number from the room
+    getRoomData('rooms', 'id', widget.roomID, 'roundNumber')
+        .then((fetchedRoundNumber) {
+      setState(() {
+        roundNumber = fetchedRoundNumber;
+      });
+    });
+
     startCountdown();
     chatManager = ChatManager();
     addSelectionstoRoom = AddSelectionstoRoom();
@@ -143,12 +151,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       }
       var roomDoc = snapshot.docs.first;
       return roomDoc.reference.collection('players').snapshots();
-    })
-        .transform(StreamTransformer.fromHandlers(handleData: (data, sink) {
+    }).transform(StreamTransformer.fromHandlers(handleData: (data, sink) {
       (data as Stream<QuerySnapshot>).listen((QuerySnapshot snapshot) {
         var playerIDs = snapshot.docs
             .map((doc) => doc.id)
-            .where((id) => id != widget.playerID) // Filter out the current player's ID
+            .where((id) =>
+                id != widget.playerID) // Filter out the current player's ID
             .toList();
         sink.add(playerIDs);
       });
@@ -208,7 +216,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   const SizedBox(height: 20),
                   profilePictureName(playerID: widget.playerID),
                   const SizedBox(height: 20),
-                  /*Text(
+                  Text(
                     "ROUND $roundNumber",
                     textAlign: TextAlign.center,
                     style: const TextStyle(
@@ -216,7 +224,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF445069),
                     ),
-                  ),*/
+                  ),
                   const SizedBox(height: 10),
                   const Text(
                     "Please select a player to start the round",
@@ -367,7 +375,7 @@ Future<void> setConnectionsFromRef(String ref, String field, String value,
 // Get initial values from cloud Firestore
 
 // Future function to retrieve the round number -- useful to implement powerups
-Future<int> getRoundNumberFromRoom(
+Future<int> getRoomData(
     String ref, String field, String value, String documentField) async {
   var roomQuerySnapshot = await FirebaseFirestore.instance
       .collection(ref)
