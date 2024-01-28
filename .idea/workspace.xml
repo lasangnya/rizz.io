@@ -9,8 +9,13 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="BUG FIX :&#10;&#10;Same player visible issue : fixed">
+    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Chat Rounds Implemented">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chatroom/chatRoomScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chatroom/chatRoomScreen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/screens/leaderboard/leaderboardScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/leaderboard/leaderboardScreen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/UI/screens/start/lobbyScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/start/lobbyScreen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/db/addPlayertoRoom.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/db/addPlayertoRoom.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -185,7 +190,14 @@
       <option name="project" value="LOCAL" />
       <updated>1706442485562</updated>
     </task>
-    <option name="localTasksCounter" value="16" />
+    <task id="LOCAL-00016" summary="Chat Rounds Implemented">
+      <created>1706449791999</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1706449791999</updated>
+    </task>
+    <option name="localTasksCounter" value="17" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -221,6 +233,7 @@
     <MESSAGE value="BUG FIX&#10;&#10;Auto Start/ Auto Close : Done" />
     <MESSAGE value="BUG FIX&#10;&#10;New player update issue in lobbyScreen.dart" />
     <MESSAGE value="BUG FIX :&#10;&#10;Same player visible issue : fixed" />
-    <option name="LAST_COMMIT_MESSAGE" value="BUG FIX :&#10;&#10;Same player visible issue : fixed" />
+    <MESSAGE value="Chat Rounds Implemented" />
+    <option name="LAST_COMMIT_MESSAGE" value="Chat Rounds Implemented" />
   </component>
 </project>

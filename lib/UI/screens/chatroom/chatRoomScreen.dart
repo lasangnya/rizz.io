@@ -56,6 +56,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     startCountdown();
     chatManager = ChatManager();
     addSelectionstoRoom = AddSelectionstoRoom();
+    removePlayerFromRoom = RemovePlayerFromRoom();
 
     setChatState = SetChatState();
     setChatState.setChatState(
@@ -105,8 +106,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         roomID: widget.roomID, playerID: widget.playerID, ready: true);*/
     //if player fails to select, game will be over for the player.
     if (selectedPlayers.isEmpty) {
-      removePlayerFromRoom = RemovePlayerFromRoom();
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('You failed to select players on time'),
@@ -193,6 +192,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           return false; // Prevents the screen from being popped
         } else {
           // Navigate back to the start screen
+          removePlayerFromRoom.removePlayerFromRoom(
+              roomID: widget.roomID, playerID: widget.playerID);
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (context) => const startScreen()),

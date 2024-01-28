@@ -7,6 +7,7 @@ import 'package:rizz/UI/screens/start/startScreen.dart';
 import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/stateful_widgets/playerGridItem.dart';
 import 'package:rizz/UI/widgets/buttonTemplate.dart';
+import 'package:rizz/db/addPlayertoRoom.dart';
 import 'package:rxdart/rxdart.dart';
 
 class LobbyScreen extends StatefulWidget {
@@ -28,6 +29,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   DateTime? lastPressed;
   Timer? playerIDUpdateTimer;
+  RemovePlayerFromRoom removePlayerFromRoom = RemovePlayerFromRoom();
 
   @override
   void initState() {
@@ -159,6 +161,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
           return false; // Prevents the screen from being popped
         } else {
           // Navigate back to the start screen
+          removePlayerFromRoom.removePlayerFromRoom(
+              roomID: widget.roomID, playerID: widget.playerID);
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (context) => const startScreen()),

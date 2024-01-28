@@ -241,6 +241,57 @@ class ChatStateListener {
 }
 
 /////////////////////////////////////////////round state update
+class UpdateRoundState {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  /////////////////////IMPORTANT/////////////////////////////////
+  ///works with three chat states
+  ///-----none---round (current round) to (new round)---/////////////////////////////
+
+  // Method to add selected players to an existing player's document in a room
+  Future<bool> updateRoundState(
+      {required String roomID,
+      required String playerID,
+      required bool roundUpdatable}) async {
+    try {
+      // Query to find the room document by 'id'
+      QuerySnapshot roomQuery = await _firestore
+          .collection('rooms')
+          .where('id', isEqualTo: roomID) // Search rooms by 'id'
+          .limit(1) // Assuming 'id' is unique, there should only be one match
+          .get();
+
+      // If the query is successful and we find at least one document
+      if (roomQuery.docs.isNotEmpty) {
+        // Reference to the specific room's subcollection of players
+        DocumentReference roomDocRef = roomQuery.docs.first.reference;
+        DocumentReference playerDocRef =
+            roomDocRef.collection('players').doc(playerID);
+
+        // Update the player's document with the selectedPlayers list
+        await playerDocRef.update({
+          'roundUpdatable': roundUpdatable, // Store the selectedPlayers list
+        });
+
+        // If the operation is successful, return true
+        return true;
+      } else {
+        // If the room with the given 'id' does not exist, log an error
+        if (kDebugMode) {
+          print('No room found with id: $roomID');
+        }
+        return false;
+      }
+    } catch (e) {
+      // If there's an error during the operation, log it and return false
+      if (kDebugMode) {
+        print('Error updating players selections in room: $e');
+      }
+      return false;
+    }
+  }
+}
+
 class CheckRoundUpdatable {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -265,11 +316,19 @@ class CheckRoundUpdatable {
 
         // Check each player's 'roundUpdatable' status
         for (var playerDoc in playersSnapshot.docs) {
-          bool roundUpdatable = playerDoc.data()['roundUpdatable'] ?? true;
+          var data = playerDoc.data();
+          if (data is Map<String, dynamic>) {
+            bool roundUpdatable = data['roundUpdatable'] ?? true;
 
-          // If any player has 'roundUpdatable' as false, return false
-          if (!roundUpdatable) {
-            return false;
+            // If any player has 'roundUpdatable' as false, return false
+            if (!roundUpdatable) {
+              return false;
+            }
+          } else {
+            // If data is not a Map, log an error or handle as appropriate
+            if (kDebugMode) {
+              print('Data is not a Map for player: ${playerDoc.id}');
+            }
           }
         }
 

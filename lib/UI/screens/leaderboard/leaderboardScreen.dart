@@ -26,6 +26,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   late Stream<List<Map<String, dynamic>>> sortedPlayerScoresStream;
   late UpdateRoundState updateRoundState;
   late CheckRoundUpdatable checkRoundUpdatable;
+  RemovePlayerFromRoom removePlayerFromRoom = RemovePlayerFromRoom();
+
   late SetChatState setChatState;
   DateTime? lastPressed;
 
@@ -37,6 +39,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   void initState() {
     super.initState();
     _fetchAndSortPlayerScores();
+
+    //get the round number from the room
+    getRoomData('rooms', 'id', widget.roomID, 'roundNumber')
+        .then((fetchedRoundNumber) {
+      setState(() {
+        roundNumber = fetchedRoundNumber;
+      });
+    });
 
     _isRoundLimitReached(widget.roomID).then((value) {
       setState(() {
@@ -117,6 +127,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           return false; // Prevents the screen from being popped
         } else {
           // navigate back to the start screen
+          removePlayerFromRoom.removePlayerFromRoom(
+              roomID: widget.roomID, playerID: widget.playerID);
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -154,6 +166,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  Text(
+                    'ROUND END',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF445069),
+                    ),
+                  ),
                   Expanded(
                     child: StreamBuilder<List<Map<String, dynamic>>>(
                       stream: sortedPlayerScoresStream,
@@ -202,6 +223,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         color: const Color(0xFFFFFFFF),
                         textColor: const Color(0xFF445069),
                         onPressed: () {
+                          removePlayerFromRoom.removePlayerFromRoom(
+                              roomID: widget.roomID, playerID: widget.playerID);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -214,45 +237,86 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         color: const Color(0xFFAC87C5),
                         textColor: const Color(0xFFFFFFFF),
                         onPressed: () async {
-                          roundUpdatable = await checkRoundUpdatable
-                              .isRoundUpdatableForAll(roomID: widget.roomID);
-                          if (roundUpdatable && !roundLimitReached) {
-                            updateRoundNumber(widget.roomID);
-                            await updateRoundState.updateRoundState(
-                                roomID: widget.roomID,
-                                playerID: widget.playerID,
-                                roundUpdatable: false);
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => ChatRoomScreen(
-                                  playerID: widget.playerID,
+                          try {
+                            // Display a loading indicator or disable the button while processing
+                            setState(() {
+                              buildLoadingIndicator();
+                            });
+
+                            // Check if the round is updatable for all players
+                            roundUpdatable = await checkRoundUpdatable
+                                .isRoundUpdatableForAll(roomID: widget.roomID);
+
+                            // Proceed only if round is updatable and round limit is not reached
+                            if (roundUpdatable && !roundLimitReached) {
+                              updateRoundNumber(widget.roomID);
+                              await updateRoundState.updateRoundState(
                                   roomID: widget.roomID,
-                                ),
-                              ),
-                            );
-                          } else if (!roundUpdatable && !roundLimitReached) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => ChatRoomScreen(
                                   playerID: widget.playerID,
-                                  roomID: widget.roomID,
+                                  roundUpdatable: false);
+                              // Navigate to ChatRoomScreen
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ChatRoomScreen(
+                                    playerID: widget.playerID,
+                                    roomID: widget.roomID,
+                                  ),
                                 ),
-                              ),
-                            );
-                          } else if (roundLimitReached) {
+                              );
+                            }
+                            if (!roundUpdatable && !roundLimitReached) {
+                              // Navigate to ChatRoomScreen
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ChatRoomScreen(
+                                    playerID: widget.playerID,
+                                    roomID: widget.roomID,
+                                  ),
+                                ),
+                              );
+                            }
+                            else if (roundUpdatable && !roundLimitReached) {
+                              // Handle the case where round is not updatable or limit is reached
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      'Round limit reached, please restart'),
+                                  duration: const Duration(seconds: 2),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                            else if (!roundUpdatable && !roundLimitReached) {
+                              // Handle the case where round is not updatable or limit is reached
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      'Round limit reached, please restart'),
+                                  duration: const Duration(seconds: 2),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                            else {
+                              // Handle the case where round is not updatable or limit is reached
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      'Error,please restart'),
+                                  duration: const Duration(seconds: 2),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            // Handle any errors here
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Round Limit reached'),
-                                duration: Duration(seconds: 2),
+                              SnackBar(
+                                content: Text('Error: $e'),
+                                duration: const Duration(seconds: 2),
                                 behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => startScreen(),
                               ),
                             );
                           }
@@ -293,22 +357,23 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   // Method to update the roundNumber
   void updateRoundNumber(String roomID) async {
     try {
-      final CollectionReference<Map<String, dynamic>> roomsCollection =
-          FirebaseFirestore.instance.collection('rooms');
+      // Query the rooms collection for a document where 'id' equals roomID
+      QuerySnapshot<Map<String, dynamic>> roomQuery = await FirebaseFirestore
+          .instance
+          .collection('rooms')
+          .where('id', isEqualTo: roomID)
+          .limit(1)
+          .get();
 
-      // Get the current round number
-      final DocumentSnapshot<Map<String, dynamic>> roomSnapshot =
-          await roomsCollection.doc(roomID).get();
-
-      if (roomSnapshot.exists) {
-        final int currentRoundNumber = roomSnapshot.data()?['roundNumber'] ?? 0;
+      // Check if the query returns any documents
+      if (roomQuery.docs.isNotEmpty) {
+        DocumentSnapshot<Map<String, dynamic>> roomDoc = roomQuery.docs.first;
+        final int currentRoundNumber = roomDoc.data()?['roundNumber'] ?? 0;
 
         // Update the round number by incrementing it by 1
-        await roomsCollection
-            .doc(roomID)
-            .update({'roundNumber': currentRoundNumber + 1});
+        await roomDoc.reference.update({'roundNumber': currentRoundNumber + 1});
       } else {
-        print('Room with ID $roomID does not exist.');
+        print('No room found with id: $roomID');
         throw Exception('Room not found');
       }
     } catch (e) {
@@ -319,24 +384,33 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Future<bool> _isRoundLimitReached(String roomID) async {
     try {
-      final DocumentSnapshot<Map<String, dynamic>> roomSnapshot =
-          await FirebaseFirestore.instance
-              .collection('rooms')
-              .doc(roomID)
-              .get();
+      // Retrieve the current round number and max rounds from Firestore
+      int currentRound =
+          await getRoomData('rooms', 'id', roomID, 'roundNumber');
+      int maxRounds = await getRoomData('rooms', 'id', roomID, 'rounds');
 
-      if (roomSnapshot.exists) {
-        final int currentRoundNumber = roomSnapshot.data()?['roundNumber'] ?? 0;
-        final int maxRounds = roomSnapshot.data()?['rounds'] ?? 0;
-
-        return currentRoundNumber <= maxRounds;
-      } else {
-        print('Room with ID $roomID does not exist.');
-        throw Exception('Room not found');
-      }
+      // Check if the current round number has reached or exceeded the max rounds
+      return currentRound >= maxRounds;
     } catch (e) {
       print('Error checking round limit: $e');
       throw Exception('Failed to check round limit');
+    }
+  }
+
+  // Future function to retrieve the round number -- useful to implement powerups
+  //also used to retrieve countdown
+  Future<int> getRoomData(
+      String ref, String field, String value, String documentField) async {
+    var roomQuerySnapshot = await FirebaseFirestore.instance
+        .collection(ref)
+        .where(field, isEqualTo: value)
+        .limit(1)
+        .get();
+
+    if (roomQuerySnapshot.docs.isNotEmpty) {
+      return roomQuerySnapshot.docs.first.data()[documentField] ?? 0;
+    } else {
+      throw Exception('Room not found');
     }
   }
 }

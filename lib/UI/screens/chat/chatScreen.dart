@@ -37,11 +37,13 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  RemovePlayerFromRoom removePlayerFromRoom = RemovePlayerFromRoom();
   Timer? _timer;
 
   late Future<DocumentSnapshot<Map<String, dynamic>>> _futureDocumentSnapshot;
   late ChatStateListener chatStateListener;
   late SetChatState setChatState;
+  late UpdateRoundState updateRoundState;
   late String _documentID;
   late String _senderName = '';
   late String _receiverName = '';
@@ -156,6 +158,13 @@ class _ChatScreenState extends State<ChatScreen> {
     if (senderPowerupID == 2) {
       //checkAndHandleRecklessLover('player', 'id', widget.receiverID, 'points');
     }
+
+    //set round updatable to true
+    updateRoundState = UpdateRoundState();
+    updateRoundState.updateRoundState(
+        roomID: widget.roomID,
+        playerID: widget.senderID,
+        roundUpdatable: true);
   }
 
   /// Handles the action when the 'Heart' button is pressed
@@ -187,6 +196,21 @@ class _ChatScreenState extends State<ChatScreen> {
           'players', 'id', widget.receiverID, 'points', 1);
     }
     _scrollToBottom();
+
+    setChatState.setChatState(
+        roomID: widget.roomID, playerID: widget.senderID, chatState: 'close');
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LeaderboardScreen(
+          roomID: widget.roomID,
+          playerID: widget.senderID,
+        ),
+      ),
+    );
+
+
   }
 
   /// Handles the action when the 'Reject' button is pressed
@@ -212,6 +236,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
     setChatState.setChatState(
         roomID: widget.roomID, playerID: widget.senderID, chatState: 'close');
+
+
 
 // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
     Navigator.push(
