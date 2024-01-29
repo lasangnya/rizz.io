@@ -24,15 +24,14 @@ class Powerup {
       case 3:
         title = "The Heartwrencher";
         description =
-          "The Heartwrencher gains an extra heart whenever they successfully date someone.";
+            "The Heartwrencher gains an extra heart whenever they successfully date someone.";
         break;
 
       case 4:
         title = "The Solitary Charmer";
         description =
-          "The Solitary Charmer starts the game with a bonus heart. The Solitary Charmer selfishly claims the heart exclusively for themselves when they successfully date someone.";
+            "The Solitary Charmer starts the game with a bonus heart. The Solitary Charmer selfishly claims the heart exclusively for themselves when they successfully date someone.";
         break;
-
 
       default:
         title = "N/A";

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:rizz/UI/screens/chatroom/chatRoomScreen.dart';
 import 'package:rizz/UI/screens/start/startScreen.dart';
@@ -6,16 +7,20 @@ import 'package:rizz/UI/widgets/RoomCodeWidget.dart';
 import 'package:rizz/UI/widgets/buttonTemplateNarrow.dart';
 import 'package:rizz/UI/widgets/rankIndicatorWidget.dart';
 import 'package:rizz/db/addPlayertoRoom.dart';
+import 'package:rizz/db/playerDataManager.dart';
+import 'package:rizz/db/powerups.dart';
 
 /// LeaderboardScreen displays the ranking of players based on their performance.
 
 class LeaderboardScreen extends StatefulWidget {
   final String roomID;
   final String playerID;
+  final int powerupID;
   const LeaderboardScreen({
     Key? key,
     required this.roomID,
     required this.playerID,
+    required this.powerupID,
   }) : super(key: key);
 
   @override
@@ -34,11 +39,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   late int roundNumber = 1;
   late bool roundLimitReached;
   late bool roundUpdatable;
+  late String powerupTitle;
 
   @override
   void initState() {
     super.initState();
     _fetchAndSortPlayerScores();
+
+    _initPowerup();
 
     //get the round number from the room
     getRoomData('rooms', 'id', widget.roomID, 'roundNumber')
@@ -200,6 +208,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                               child: RankIndicatorWidget(
                                 playerID: playerData['id'],
                                 points: playerData['points'] ?? 0,
+                                powerup: powerupTitle,
                               ),
                             );
                           },
@@ -215,6 +224,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 right: 65,
                 bottom: 20,
                 child: Column(children: [
+                  Text(
+                    'Previous players power up ability : $powerupTitle',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF445069),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 20,
+                  ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
@@ -276,8 +297,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                   ),
                                 ),
                               );
-                            }
-                            else if (roundUpdatable && !roundLimitReached) {
+                            } else if (roundUpdatable && !roundLimitReached) {
                               // Handle the case where round is not updatable or limit is reached
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -287,8 +307,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
-                            }
-                            else if (!roundUpdatable && !roundLimitReached) {
+                            } else if (!roundUpdatable && !roundLimitReached) {
                               // Handle the case where round is not updatable or limit is reached
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -298,13 +317,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
-                            }
-                            else {
+                            } else {
                               // Handle the case where round is not updatable or limit is reached
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(
-                                      'Error,please restart'),
+                                  content: Text('Error,please restart'),
                                   duration: const Duration(seconds: 2),
                                   behavior: SnackBarBehavior.floating,
                                 ),
@@ -411,6 +428,44 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       return roomQuerySnapshot.docs.first.data()[documentField] ?? 0;
     } else {
       throw Exception('Room not found');
+    }
+  }
+
+  Future<int> getPowerupIDfromPlayer(
+      String ref, String field, String value, String documentField) async {
+    var roomQuerySnapshot = await FirebaseFirestore.instance
+        .collection(ref)
+        .where(field, isEqualTo: value)
+        .limit(1)
+        .get();
+
+    if (roomQuerySnapshot.docs.isNotEmpty) {
+      return roomQuerySnapshot.docs.first.data()[documentField] ?? 0;
+    } else {
+      throw Exception('Player not found');
+    }
+  }
+
+  void _initPowerup() {
+    switch (widget.powerupID) {
+      case 1:
+        powerupTitle = "The Psychic";
+        break;
+
+      case 2:
+        powerupTitle = "The Reckless Lover";
+        break;
+
+      case 3:
+        powerupTitle = "The Heartwrencher";
+        break;
+
+      case 4:
+        powerupTitle = "The Solitary Charmer";
+        break;
+
+      default:
+        powerupTitle = "N/A";
     }
   }
 }

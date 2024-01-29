@@ -78,6 +78,7 @@ class _ChatScreenState extends State<ChatScreen> {
               builder: (context) => LeaderboardScreen(
                 roomID: widget.roomID,
                 playerID: widget.senderID,
+                powerupID: receiverPowerupID,
               ),
             ),
           );
@@ -162,9 +163,7 @@ class _ChatScreenState extends State<ChatScreen> {
     //set round updatable to true
     updateRoundState = UpdateRoundState();
     updateRoundState.updateRoundState(
-        roomID: widget.roomID,
-        playerID: widget.senderID,
-        roundUpdatable: true);
+        roomID: widget.roomID, playerID: widget.senderID, roundUpdatable: true);
   }
 
   /// Handles the action when the 'Heart' button is pressed
@@ -206,11 +205,10 @@ class _ChatScreenState extends State<ChatScreen> {
         builder: (context) => LeaderboardScreen(
           roomID: widget.roomID,
           playerID: widget.senderID,
+          powerupID: receiverPowerupID,
         ),
       ),
     );
-
-
   }
 
   /// Handles the action when the 'Reject' button is pressed
@@ -237,8 +235,6 @@ class _ChatScreenState extends State<ChatScreen> {
     setChatState.setChatState(
         roomID: widget.roomID, playerID: widget.senderID, chatState: 'close');
 
-
-
 // Navigate to the WaitingRoomScreen or LeaderboardScreen as needed
     Navigator.push(
       context,
@@ -246,6 +242,7 @@ class _ChatScreenState extends State<ChatScreen> {
         builder: (context) => LeaderboardScreen(
           roomID: widget.roomID,
           playerID: widget.senderID,
+          powerupID: receiverPowerupID,
         ),
       ),
     );
@@ -365,6 +362,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                       builder: (context) => LeaderboardScreen(
                                             roomID: widget.roomID,
                                             playerID: widget.senderID,
+                                            powerupID: receiverPowerupID,
                                           )),
                                 );
                               },

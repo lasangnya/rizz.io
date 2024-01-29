@@ -74,6 +74,7 @@ flutter:
     - lib/assets/images/arrownextgray.png
     - lib/assets/images/copy.png
     - lib/assets/images/share.png
+    - lib/assets/images/power.png
     - lib/assets/images/MAD Project Gray.png
     - lib/assets/profilepictures/dp1.png
     - lib/assets/profilepictures/dp2.png
