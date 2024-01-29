@@ -9,16 +9,7 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Submission_1">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/chat/chatScreen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/UI/screens/leaderboard/leaderboardScreen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/screens/leaderboard/leaderboardScreen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/UI/widgets/rankIndicatorWidget.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/widgets/rankIndicatorWidget.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/UI/widgets/scoreIndicatorWidget.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/UI/widgets/scoreIndicatorWidget.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/db/powerups.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/db/powerups.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
-    </list>
+    <list default="true" id="cfd133c2-7b23-4b11-9d88-73ed0b8a7f4f" name="Changes" comment="Submission_2" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -206,7 +197,14 @@
       <option name="project" value="LOCAL" />
       <updated>1706456446061</updated>
     </task>
-    <option name="localTasksCounter" value="18" />
+    <task id="LOCAL-00018" summary="Submission_2">
+      <created>1706529243212</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1706529243212</updated>
+    </task>
+    <option name="localTasksCounter" value="19" />
     <servers />
   </component>
   <component name="ToolWindowManager">
@@ -244,6 +242,7 @@
     <MESSAGE value="BUG FIX :&#10;&#10;Same player visible issue : fixed" />
     <MESSAGE value="Chat Rounds Implemented" />
     <MESSAGE value="Submission_1" />
-    <option name="LAST_COMMIT_MESSAGE" value="Submission_1" />
+    <MESSAGE value="Submission_2" />
+    <option name="LAST_COMMIT_MESSAGE" value="Submission_2" />
   </component>
 </project>
